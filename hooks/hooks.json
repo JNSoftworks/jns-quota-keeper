@@ -22,7 +22,8 @@
       { "matcher": "startup",
         "hooks": [
           { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" handoff_reminder.py", "timeout": 10 },
-          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" daily_report.py --once-a-day", "timeout": 30 }
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" daily_report.py --once-a-day", "timeout": 30 },
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" setup_nudge.py", "timeout": 10 }
         ] }
     ]
   }

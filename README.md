@@ -23,6 +23,7 @@ Inside a session, the same two steps are `/plugin marketplace add JNSoftworks/jn
 - **Off until you enable them** (settings.json, `"env": { "QUOTA_KEEPER_COPY_LOCK": "1" }`, and the same way for the others): `QUOTA_KEEPER_COPY_LOCK` (copy lock: it denies writes from other sessions in a folder where agents are working), `QUOTA_KEEPER_SPARE_ALLOW` (spare hook: auto-approves session actions for the ids in `<config folder>/spares.txt`), `QUOTA_KEEPER_DAILY_REPORT` (daily report reminder: it asks you every day, so it is off by default).
 - `QUOTA_KEEPER_POINT` (same `"env"`): how many weighted tokens make 1% of your weekly limit, to get warnings in % of the plan.
 - Then run `/jns-quota-keeper:setup` for the CLAUDE.md rules and the boxes a plugin cannot install.
+- During the first week, once a day at session start, Claude offers the rest of the setup after answering your first message: set up now, remind me in 3 days, or don't remind me again. It stops for good once the setup is done.
 - Uninstall: `claude plugin uninstall jns-quota-keeper@jns-quota-keeper`. State stays in `<config folder>/quota_keeper/`; delete it by hand if you want.
 - Already installed via the guide? The plugin skips any hook already registered in your settings.json, so you get no double warnings.
 - Needs Python 3 (`python` on Windows; `python3` or `python` on Mac and Linux, picked automatically). Hooks run in Claude Code (terminal, desktop app, IDE) and Cowork, not in the claude.ai chat.
@@ -40,6 +41,7 @@ Dentro de uma sessão: `/plugin marketplace add JNSoftworks/jns-quota-keeper` e 
 - **Desligados até você ativar** (settings.json, `"env": { "QUOTA_KEEPER_COPY_LOCK": "1" }`, e igual para os outros): `QUOTA_KEEPER_COPY_LOCK` (trava de cópia: nega escrita de outras sessões numa pasta onde há agentes), `QUOTA_KEEPER_SPARE_ALLOW` (gancho das reservas: aprova sozinho ações de sessão para os ids de `<pasta de configuração>/spares.txt`), `QUOTA_KEEPER_DAILY_REPORT` (lembrete do relatório diário: pergunta todo dia, por isso vem desligado).
 - `QUOTA_KEEPER_POINT` (no mesmo `"env"`): quantos tokens ponderados valem 1% do limite semanal, para avisos em % do plano.
 - Depois rode `/jns-quota-keeper:setup` para as regras do CLAUDE.md e as caixas que um plugin não instala.
+- Na primeira semana, uma vez por dia no começo da sessão, o Claude oferece o resto da instalação depois de responder sua primeira mensagem: configurar agora, lembrar em 3 dias ou não lembrar mais. Para de vez quando a instalação termina.
 - Desinstalar: `claude plugin uninstall jns-quota-keeper@jns-quota-keeper`. O estado fica em `<pasta de configuração>/quota_keeper/`; apague à mão se quiser.
 - Já instalou pelo guia? O plugin ignora qualquer gancho já registrado no seu settings.json, então não há aviso duplicado.
 - Precisa de Python 3 (`python` no Windows; `python3` ou `python` no Mac e Linux, escolhido sozinho). Os ganchos rodam no Claude Code (terminal, app desktop, IDE) e no Cowork, não no chat do claude.ai.
