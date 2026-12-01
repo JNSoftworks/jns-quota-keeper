@@ -12,6 +12,7 @@ Claude process is gone, or after 2 hours without any sign of the agents.
 
 Usage: python copy_lock.py list | release <folder> | test
 Locks live in <config folder>/locks, decisions go to <config folder>/hooks/copy_lock.log.
+In the plugin the hook is off unless env QUOTA_KEEPER_COPY_LOCK=1.
 On any error the hook lets everything pass.
 """
 
@@ -50,6 +51,27 @@ if WINDOWS:
                     ("th32DefaultHeapID", ctypes.c_void_p), ("th32ModuleID", wintypes.DWORD),
                     ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
                     ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+
+
+def plugin_mode():
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(CONFIG, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def duplicate_hook():
+    # In plugin mode, stay silent when settings.json already registers this hook (both would run).
+    try:
+        with open(os.path.join(CONFIG, "settings.json"), encoding="utf-8") as fh:
+            return os.path.basename(__file__) in json.dumps(json.load(fh).get("hooks") or {})
+    except Exception:
+        return False
 
 
 def windows_processes():
@@ -491,6 +513,8 @@ def main():
         except Exception:
             pass
         sys.exit(cli(sys.argv[1:]))
+    if plugin_mode() and (os.environ.get("QUOTA_KEEPER_COPY_LOCK") != "1" or duplicate_hook()):
+        return
     try:
         data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
         event = data.get("hook_event_name")

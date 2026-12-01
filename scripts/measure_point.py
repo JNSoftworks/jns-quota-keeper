@@ -9,7 +9,7 @@ Usage:
 The config folder (where the transcripts are in "projects") is CLAUDE_CONFIG_DIR if that
 variable is set, otherwise ~/.claude.
 
-Each run records a mark (time and %) in measure_marks.csv, next to this script. From the second
+Each run records a mark (time and %) in measure_marks.csv, next to this script (in the plugin: <config folder>/quota_keeper). From the second
 mark on, it adds up the weighted tokens of every Claude Code session between consecutive marks
 (from the transcripts in ~/.claude/projects) and divides by the change in %.
 
@@ -28,7 +28,22 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MARKS = os.path.join(HERE, "measure_marks.csv")
+CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def plugin_mode():
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(CONFIG, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+MARKS = os.path.join(CONFIG, "quota_keeper", "measure_marks.csv") if plugin_mode() else os.path.join(HERE, "measure_marks.csv")
 MIN_GAP = 3
 
 
@@ -116,6 +131,7 @@ def main():
             if gap < MIN_GAP:
                 print(f"Under {MIN_GAP} points since the last mark: it is added to the next marks until the gap reaches {MIN_GAP}.")
 
+    os.makedirs(os.path.dirname(MARKS), exist_ok=True)
     new_file = not os.path.exists(MARKS)
     with open(MARKS, "a", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(row))

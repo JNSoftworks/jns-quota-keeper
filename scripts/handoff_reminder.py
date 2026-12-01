@@ -19,6 +19,28 @@ import tempfile
 
 PATTERNS = ("PASSAGEM*.md", "HANDOFF*.md")
 SKIP = ("MODELO", "TEMPLATE")
+CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def plugin_mode():
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(CONFIG, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def duplicate_hook():
+    # In plugin mode, stay silent when settings.json already registers this hook (both would run).
+    try:
+        with open(os.path.join(CONFIG, "settings.json"), encoding="utf-8") as fh:
+            return os.path.basename(__file__) in json.dumps(json.load(fh).get("hooks") or {})
+    except Exception:
+        return False
 
 
 def find(folder):
@@ -64,6 +86,8 @@ def main():
     if args and args[0] == "--test":
         return selftest()
     try:
+        if not args and plugin_mode() and duplicate_hook():
+            return 0
         if args:
             folder = args[0]
         else:

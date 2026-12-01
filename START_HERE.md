@@ -2,6 +2,9 @@
 
 **Token-saving tactics for Claude Code · Táticas de economia de tokens para o Claude Code**
 
+> **EN:** Installed Quota Keeper as a plugin? Run `/jns-quota-keeper:setup` instead of this file; this file is the manual route.
+> **PT:** Instalou o Quota Keeper como plugin? Rode `/jns-quota-keeper:setup` em vez deste arquivo; este arquivo é o caminho manual.
+
 **Made by / Feito por: Jaber Felippe Neto (JN Softworks)**
 License / Licença: guides [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), scripts MIT (free to copy and adapt, keeping the credit / livre para copiar e adaptar, mantendo o crédito; see / ver `LICENSE.md`) · v1.0, November 2026 / novembro de 2026
 

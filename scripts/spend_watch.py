@@ -7,6 +7,8 @@ Install it on UserPromptSubmit and PostToolUse. It reads the session transcript 
 sub-agents' transcripts), keeps a small state file per session next to this script, and
 injects a one-line warning into Claude's context the first time each limit is crossed.
 
+Env QUOTA_KEEPER_POINT overrides POINT (weighted tokens per 1%).
+
 The transcript format is internal to Claude Code and may change; on any error it stays silent.
 """
 
@@ -25,13 +27,42 @@ AGENT_CONTEXT = 250_000
 # Weighted tokens that make up 1% of the weekly limit on your plan (measure it with
 # measure_point.py). While it is None, there are no warnings in % of the plan.
 POINT = None
+try:
+    POINT = float(os.environ.get("QUOTA_KEEPER_POINT") or 0) or POINT
+except ValueError:
+    pass
 POINTS = [10, 25, 50]
 AGENTS_MIN_WEIGHTED = 15e6
 AGENTS_OPUS_SHARE = 0.7
 
 TEST_MARK = b"SPEND-WATCH-TEST"
-STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "spend_watch_state")
 REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
+CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def plugin_mode():
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(CONFIG, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def duplicate_hook():
+    # In plugin mode, stay silent when settings.json already registers this hook (both would run).
+    try:
+        with open(os.path.join(CONFIG, "settings.json"), encoding="utf-8") as fh:
+            return os.path.basename(__file__) in json.dumps(json.load(fh).get("hooks") or {})
+    except Exception:
+        return False
+
+
+STATE = (os.path.join(CONFIG, "quota_keeper", "spend_watch_state") if plugin_mode()
+         else os.path.join(os.path.dirname(os.path.abspath(__file__)), "spend_watch_state"))
 
 
 def cache_write(u):
@@ -183,6 +214,8 @@ def save(path, state):
 
 
 def main():
+    if plugin_mode() and duplicate_hook():
+        return
     try:
         data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
         event = data.get("hook_event_name") or "UserPromptSubmit"

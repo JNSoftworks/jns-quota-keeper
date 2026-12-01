@@ -1,0 +1,14 @@
+{
+  "name": "jns-quota-keeper",
+  "owner": {
+    "name": "Jaber Felippe Neto (JN Softworks)"
+  },
+  "description": "JN's Quota Keeper: token-saving tactics for Claude Code.",
+  "plugins": [
+    {
+      "name": "jns-quota-keeper",
+      "source": "./",
+      "description": "Spend warnings, agent-chain brake, handoff reminder and usage report for Claude Code."
+    }
+  ]
+}

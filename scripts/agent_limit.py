@@ -17,9 +17,33 @@ import sys
 
 MAX_LEVEL = 2
 MAX_CHILDREN = 6
+CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def plugin_mode():
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(CONFIG, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def duplicate_hook():
+    # In plugin mode, stay silent when settings.json already registers this hook (both would run).
+    try:
+        with open(os.path.join(CONFIG, "settings.json"), encoding="utf-8") as fh:
+            return os.path.basename(__file__) in json.dumps(json.load(fh).get("hooks") or {})
+    except Exception:
+        return False
 
 
 def main():
+    if plugin_mode() and duplicate_hook():
+        return
     try:
         data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
         me = str(data.get("agent_id") or "")

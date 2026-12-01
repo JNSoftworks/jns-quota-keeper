@@ -1,5 +1,7 @@
 # JN's Quota Keeper — economia de tokens para o Claude Code
 
+> **Nota:** este guia é o caminho manual. Se você instalou o Quota Keeper como plugin, rode `/jns-quota-keeper:setup` em vez dele (veja "Instalar como plugin" no `README.md`).
+
 > **Feito por Jaber Felippe Neto (JN Softworks).** Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode copiar, adaptar e repassar, desde que mantenha o nome do autor e o link da licença. Os scripts estão sob a licença MIT, que também pede para manter o crédito. Versão 1.0, novembro de 2026.
 
 Este arquivo é para o Claude. Se você é a pessoa: não precisa ler. O Claude vai mostrar uma caixa de perguntas por tática e só muda o que você aceitar.

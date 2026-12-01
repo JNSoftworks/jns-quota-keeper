@@ -15,7 +15,7 @@ What it reads (only reads; no network):
   "entrypoint" field. "entrypoint" is "sdk-cli" for `claude -p` and SDK runs (no screen),
   "cli" for the terminal and "claude-desktop" for the desktop app;
 - <config folder>/quota_keeper/relay_log.jsonl, written by session_relay.py;
-- measure_marks.csv from measure_point.py (next to this script or in <config folder>/tools), for
+- measure_marks.csv from measure_point.py (next to this script, in <config folder>/tools or in <config folder>/quota_keeper), for
   how many weighted tokens 1% of the weekly limit is worth.
 
 What it writes (only in <config folder>/quota_keeper/):
@@ -33,7 +33,8 @@ someone holding your token is not in these records: a gap between the account an
 hint, not proof. The record format is internal to Claude Code and may change. A PID can be
 reused by another program after the relay ends, so "alive" is a best guess.
 
---once-a-day prints nothing if it already ran today, nor inside screenless runs. Otherwise it
+--once-a-day prints nothing if it already ran today, nor inside screenless runs, nor in the plugin
+unless env QUOTA_KEEPER_DAILY_REPORT=1. Otherwise it
 marks the day and prints one line telling Claude to ask the person whether they want the
 report; if a cheap check (file headers only) finds a screenless session with no recorded
 warning, or one running for too long, it adds one line saying so.
@@ -44,12 +45,36 @@ import sys
 import time
 
 
+def _plugin_mode(base):
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(base, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _duplicate_hook(base):
+    # In plugin mode, stay silent when settings.json already registers this hook (both would run).
+    try:
+        import json
+        with open(os.path.join(base, "settings.json"), encoding="utf-8") as fh:
+            return os.path.basename(__file__) in json.dumps(json.load(fh).get("hooks") or {})
+    except Exception:
+        return False
+
+
 def _quick_exit():
     # The hook runs at every new session: when today's reminder was already given (or this is a
     # screenless run), stop before loading anything else.
     if os.environ.get("QUOTA_KEEPER_RELAY") or os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):
         sys.exit(0)
     base = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    if _plugin_mode(base) and (os.environ.get("QUOTA_KEEPER_DAILY_REPORT") != "1" or _duplicate_hook(base)):
+        sys.exit(0)
     try:
         with open(os.path.join(base, "quota_keeper", "daily_asked.txt"), encoding="utf-8") as fh:
             if fh.read().strip() == time.strftime("%Y-%m-%d"):
@@ -309,7 +334,8 @@ def record_account(cfg, percent, now=None):
 
 def point_value(cfg):
     """Weighted tokens per 1% of the weekly limit, from measure_point.py's marks (same rule as there)."""
-    for path in (os.path.join(HERE, "measure_marks.csv"), os.path.join(cfg, "tools", "measure_marks.csv")):
+    for path in (os.path.join(HERE, "measure_marks.csv"), os.path.join(cfg, "tools", "measure_marks.csv"),
+                 os.path.join(state_dir(cfg), "measure_marks.csv")):
         if os.path.isfile(path):
             break
     else:

@@ -1,0 +1,13 @@
+{
+  "name": "jns-quota-keeper",
+  "version": "1.0.0",
+  "description": "Token-saving hooks and skills for Claude Code: spend warnings, agent-chain brake, handoff reminder, usage report.",
+  "author": {
+    "name": "Jaber Felippe Neto (JN Softworks)",
+    "url": "https://github.com/JNSoftworks"
+  },
+  "homepage": "https://github.com/JNSoftworks/jns-quota-keeper",
+  "repository": "https://github.com/JNSoftworks/jns-quota-keeper",
+  "license": "MIT",
+  "keywords": ["tokens", "quota", "usage", "hooks", "cost"]
+}

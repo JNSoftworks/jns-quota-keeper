@@ -7,6 +7,7 @@ It approves, without the auto mode classifier, only the session actions used at 
 (unarchive, title, model, effort, Remote Control, message) whose target is a spare listed in
 <config folder>/spares.txt (one session id per line; text after "#" is ignored).
 Any other target follows the normal path (rules, classifier, approval).
+In the plugin it is off unless env QUOTA_KEEPER_SPARE_ALLOW=1.
 Each decision goes to <config folder>/hooks/spare_allow.log.
 """
 
@@ -18,6 +19,28 @@ from datetime import datetime
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
 LIST_FILE = os.path.join(CONFIG, "spares.txt")
 LOG_FILE = os.path.join(CONFIG, "hooks", "spare_allow.log")
+
+
+def plugin_mode():
+    # True when this file came with the plugin: it sits under CLAUDE_PLUGIN_ROOT or <config>/plugins.
+    try:
+        me = os.path.normcase(os.path.realpath(__file__))
+        for root in (os.path.join(CONFIG, "plugins"), os.environ.get("CLAUDE_PLUGIN_ROOT") or ""):
+            if root and me.startswith(os.path.normcase(os.path.realpath(root)).rstrip(os.sep) + os.sep):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def duplicate_hook():
+    # In plugin mode, stay silent when settings.json already registers this hook (both would run).
+    try:
+        with open(os.path.join(CONFIG, "settings.json"), encoding="utf-8") as fh:
+            return os.path.basename(__file__) in json.dumps(json.load(fh).get("hooks") or {})
+    except Exception:
+        return False
+
 
 TARGET_FIELD = {
     "SendMessage": "to",
@@ -46,6 +69,8 @@ def log(text):
 
 
 def main():
+    if plugin_mode() and (os.environ.get("QUOTA_KEEPER_SPARE_ALLOW") != "1" or duplicate_hook()):
+        return
     try:
         data = json.load(sys.stdin)
     except Exception:

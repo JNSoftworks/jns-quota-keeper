@@ -1,5 +1,7 @@
 # JN's Quota Keeper — token saving for Claude Code
 
+> **Note:** this guide is the manual route. If you installed Quota Keeper as a plugin, run `/jns-quota-keeper:setup` instead (see "Install as a plugin" in `README.md`).
+
 > **Made by Jaber Felippe Neto (JN Softworks).** License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and share it, as long as you keep the author's name and the license link. The scripts are under the MIT license, which also asks you to keep the credit. Version 1.0, November 2026.
 
 This file is for Claude. If you are the person: you don't need to read it. Claude will show one question box per tactic and will change only what you accept.
