@@ -8,3 +8,6 @@
 - **Did:** <what the session did, in one short line, with the names someone would search for: files, screens, tools>
 - **Decided:** <what was settled, and by whom, or "nothing">
 - **Open:** <what was left open or unanswered, or "nothing">
+- **Discarded:** <only when there is one: what was tried or considered and rejected, and why>
+- **Learned:** <only when there is one: an approach that works, a mistake not to repeat, a caution, a discovery>
+- **Guidelines:** <only when there is one: the directions the person gave on how they want the work done>

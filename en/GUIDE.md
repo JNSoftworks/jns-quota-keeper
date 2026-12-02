@@ -83,6 +83,16 @@ python <package folder>/scripts/check_settings.py
 
 The script accepts a file with a BOM, warns if a key appears twice (two `"hooks"` or two `"env"`, for example) and prints `ok` when everything is fine. On Mac and Linux, replace `python` with `python3` here and in the hook commands.
 
+## Update 1.1 (December 2026) — for people who already installed it
+
+If the person's CLAUDE.md `## Quota Keeper` section already has the "Summaries" rule (version 1.0, which only named **Did**, **Decided** and **Open**), do only this, saying so in one line first, and stop (don't redo the boxes unless the person asks):
+1. Replace the "Summaries" rule text with the one in Box 6 (now with the optional lines **Discarded**, **Learned** and **Guidelines**). If the person changed the old rule on their own, show both versions and ask which one stays.
+2. Copy `en/SUMMARIES_TEMPLATE.md` again to `<config folder>/templates/SUMMARIES_TEMPLATE.md`.
+3. Search the person's projects for `SUMMARIES*.md` files with an **Observations**, **Observation** or **Notes** line (some people added it on their own). Rename that line to **Learned**; if the same entry already has **Learned**, merge the text into it. Keep a copy of each file first and change nothing else in old entries.
+4. Say in one line what changed and how many files were updated.
+
+Anyone without the "Summaries" rule in CLAUDE.md follows the normal guide from the top.
+
 ## Why it works
 
 Explain this to the person in up to 3 sentences before Box 1.
@@ -501,7 +511,7 @@ Rule text (for the session switch, save one of the two versions):
 > - **[Number]** Session switch: with the conversation at ~<250>k tokens, or at a new stage, finish the part in progress, update the handoff and switch sessions. If there is no successor rule, tell the person in one line what to paste into the new session.
 > - **[Only when I ask]** Session switch only when the person asks; warn in one line when the conversation passes ~<250>k tokens.
 > - One task per session: a new, unrelated subject goes to a new session.
-> - **[Only with handoff + summaries]** Summaries: every project with a handoff file has a summaries file next to it (`HANDOFF.md` → `SUMMARIES.md`; `HANDOFF_X.md` → `SUMMARIES_X.md`; create it by yourself from `<config folder>/templates/SUMMARIES_TEMPLATE.md`). A mandatory step of EVERY session switch and every end of stage, without the person asking: when closing (before opening the successor or ending the stage), append ONE entry at the end: `## <n> — <session title> (<date>, <session id>)` with up to three short lines: **Did** (with the names someone would search for later: files, screens, tools), **Decided** (what was settled, and by whom), **Open** (what was left open or unanswered, or "nothing"). It doesn't reread the whole file, it only appends. Its only use is finding later which session did something.
+> - **[Only with handoff + summaries]** Summaries: every project with a handoff file has a summaries file next to it (`HANDOFF.md` → `SUMMARIES.md`; `HANDOFF_X.md` → `SUMMARIES_X.md`; create it by yourself from `<config folder>/templates/SUMMARIES_TEMPLATE.md`). A mandatory step of EVERY session switch and every end of stage, without the person asking: when closing (before opening the successor or ending the stage), append ONE entry at the end: `## <n> — <session title> (<date>, <session id>)` with short lines: **Did** (with the names someone would search for later: files, screens, tools), **Decided** (what was settled, and by whom), **Open** (what was left open or unanswered, or "nothing"); and ONLY when there is something to say (otherwise the line is left out), **Discarded** (what was tried or considered and rejected, with the reason in a few words, so nobody tries it again), **Learned** (what the session learned that helps the next ones: an approach that works, a mistake not to repeat, a caution, a discovery, an odd behavior of the app or a tool; if it holds beyond the project, it also becomes a CLAUDE.md rule, with the person's yes) and **Guidelines** (the directions the person gave during the session on how they want the work done, in their own words when possible; one that holds for good also goes into the handoff or, with their yes, into CLAUDE.md). It doesn't reread the whole file, it only appends. Its only use is finding later which session did something.
 
 ---
 

@@ -14,5 +14,6 @@ The plugin already wires some hooks. This skill does the rest, with the same que
    - The scripts the guide copies into `<config folder>/tools` (`usage_report.py`, `measure_point.py`, `session_relay.py`, `daily_report.py`, `check_settings.py`) can be run straight from `${CLAUDE_PLUGIN_ROOT}/scripts/` instead of being copied, unless the person wants them to survive uninstalling the plugin (then copy them as the guide says).
    - The measured "1%" value goes into `settings.json` under `"env"` as `QUOTA_KEEPER_POINT` (a number of weighted tokens), not into `spend_watch.py`.
    - Everything else (CLAUDE.md rules, settings, templates, the other boxes) goes as the guide says, including the backup in Box 1 and the "undo" notes.
+   - If the person's CLAUDE.md already has the Quota Keeper "Summaries" / "Resumos" rule without the **Learned** / **Aprendizado** line, start with the guide's "Update 1.1" / "Atualização 1.1" section and stop there unless the person asks for the full setup.
 3. Use `python` on Windows and `python3` on Mac and Linux when running the scripts by hand.
 4. At the end (the person finished the boxes they wanted, even if they declined some), stop the daily setup reminder: `sh "${CLAUDE_PLUGIN_ROOT}/scripts/run.sh" setup_nudge.py --done`. If they stop halfway, leave it on: it comes back tomorrow, only during the plugin's first week.

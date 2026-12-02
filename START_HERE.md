@@ -6,7 +6,7 @@
 > **PT:** Instalou o Quota Keeper como plugin? Rode `/jns-quota-keeper:setup` em vez deste arquivo; este arquivo é o caminho manual.
 
 **Made by / Feito por: Jaber Felippe Neto (JN Softworks)**
-License / Licença: guides [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), scripts MIT (free to copy and adapt, keeping the credit / livre para copiar e adaptar, mantendo o crédito; see / ver `LICENSE.md`) · v1.0, November 2026 / novembro de 2026
+License / Licença: guides [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), scripts MIT (free to copy and adapt, keeping the credit / livre para copiar e adaptar, mantendo o crédito; see / ver `LICENSE.md`) · v1.1, December 2026 / dezembro de 2026
 
 ## For people / Para pessoas
 
@@ -32,4 +32,4 @@ O Claude mostra uma caixa de perguntas por tática e só muda o que você aceita
 
    Without AskUserQuestion, ask the same thing in one line and wait.
 2. **English** → read `en/GUIDE.md` only. **Português** → read `pt/GUIA.md` only. Don't read the other one: it has the same content, and reading both wastes tokens.
-3. Follow the guide you read from the top. Don't change anything before its question boxes.
+3. Follow the guide you read from the top. Don't change anything before its question boxes. If the person's CLAUDE.md already has the Quota Keeper "Summaries" / "Resumos" rule without the **Learned** / **Aprendizado** line, start with the guide's "Update 1.1" / "Atualização 1.1" section and stop there unless the person asks for the full setup.

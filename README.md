@@ -4,9 +4,11 @@
 
 A guide and hooks that make Claude Code spend less of your quota. Not a usage monitor: it changes how Claude works, and it runs fine next to any usage tracker. · Um guia e hooks que fazem o Claude Code gastar menos da sua cota. Não é um monitor de uso: ele muda o jeito de o Claude trabalhar e convive com qualquer medidor de consumo.
 
-By / Por **Jaber Felippe Neto (JN Softworks)** · v1.0, November 2026 / novembro de 2026
+By / Por **Jaber Felippe Neto (JN Softworks)** · v1.1, December 2026 / dezembro de 2026
 
 [English](#english) · [Português](#português)
+
+**New in 1.1 / Novidade da 1.1:** session summaries get three optional lines, **Discarded**, **Learned** and **Guidelines** (**Descartou**, **Aprendizado** e **Diretrizes**). Already installed? Update the plugin (`claude plugin update jns-quota-keeper@jns-quota-keeper`) and run `/jns-quota-keeper:setup`, or, on the manual route, download the new files and say *"Read `<path>/START_HERE.md` and follow it"*. Claude updates the rule, the template and any old **Observations** lines in your summaries files, and nothing else. · Já instalou? Atualize o plugin e rode `/jns-quota-keeper:setup`, ou, no caminho manual, baixe os arquivos novos e diga *"Leia `<caminho>/START_HERE.md` e siga"*. O Claude atualiza a regra, o modelo e as linhas **Observações** antigas dos seus arquivos de resumos, e nada mais.
 
 ## Install as a plugin / Instalar como plugin
 

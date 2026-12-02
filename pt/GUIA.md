@@ -83,6 +83,16 @@ python <pasta do pacote>/scripts/check_settings.py
 
 O script aceita arquivo com BOM, avisa se uma chave aparece repetida (dois `"hooks"` ou dois `"env"`, por exemplo) e imprime `ok` quando está tudo certo. No Mac e no Linux, troque `python` por `python3` aqui e nos comandos dos hooks.
 
+## Atualização 1.1 (dezembro de 2026) — para quem já instalou
+
+Se a seção `## Quota Keeper` do CLAUDE.md da pessoa já tem a regra "Resumos" (versão 1.0, que só falava de **Fez**, **Decidiu** e **Ficou**), faça só isto, avisando em uma linha antes, e pare (não refaça as caixas, a não ser que a pessoa peça):
+1. Troque o texto da regra "Resumos" pelo da Caixa 6 (agora com as linhas opcionais **Descartou**, **Aprendizado** e **Diretrizes**). Se a pessoa mudou a regra antiga por conta própria, mostre as duas versões e pergunte qual fica.
+2. Copie `pt/RESUMOS_MODELO.md` de novo para `<pasta de configuração>/modelos/RESUMOS_MODELO.md`.
+3. Procure nos projetos da pessoa os arquivos `RESUMOS*.md` com linha **Observações** ou **Observação** (alguns criaram essa linha por conta própria). Renomeie a linha para **Aprendizado**; se a mesma entrada já tiver **Aprendizado**, junte o texto nela. Guarde uma cópia de cada arquivo antes e não mude mais nada das entradas antigas.
+4. Diga em uma linha o que mudou e quantos arquivos foram trocados.
+
+Quem não tem a regra "Resumos" no CLAUDE.md segue o guia normal, do começo.
+
 ## Por que funciona
 
 Explique isto à pessoa em até 3 frases antes da Caixa 1.
@@ -500,7 +510,7 @@ Texto da regra (na troca de sessão, grave uma das duas versões):
 > - **[Número]** Troca de sessão: com a conversa em ~<250> mil tokens, ou numa etapa nova, fechar a parte em andamento, atualizar a passagem e trocar de sessão. Se não houver regra de sucessora, dizer à pessoa em uma linha o que colar na sessão nova.
 > - **[Só quando eu pedir]** Troca de sessão só quando a pessoa pedir; avisar em uma linha quando a conversa passar de ~<250> mil tokens.
 > - Uma tarefa por sessão: assunto novo e sem ligação vai para sessão nova.
-> - **[Só com passagem + resumos]** Resumos: todo projeto com arquivo de passagem tem, ao lado dele, um arquivo de resumos (`PASSAGEM.md` → `RESUMOS.md`; `PASSAGEM_X.md` → `RESUMOS_X.md`; criar sozinho a partir de `<pasta de configuração>/modelos/RESUMOS_MODELO.md`). Passo obrigatório de TODA troca de sessão e de todo fim de etapa, sem a pessoa pedir: ao fechar (antes de abrir a sucessora ou de encerrar a etapa), acrescentar no fim UMA entrada `## <n> — <título da sessão> (<data>, <id da sessão>)` com até três linhas curtas: **Fez** (com os nomes que alguém procuraria depois: arquivos, telas, ferramentas), **Decidiu** (o que ficou fechado, e por quem), **Ficou** (o que ficou aberto ou sem resposta, ou "nada"). Não relê o arquivo inteiro, só acrescenta. Serve para achar depois em qual sessão algo foi feito.
+> - **[Só com passagem + resumos]** Resumos: todo projeto com arquivo de passagem tem, ao lado dele, um arquivo de resumos (`PASSAGEM.md` → `RESUMOS.md`; `PASSAGEM_X.md` → `RESUMOS_X.md`; criar sozinho a partir de `<pasta de configuração>/modelos/RESUMOS_MODELO.md`). Passo obrigatório de TODA troca de sessão e de todo fim de etapa, sem a pessoa pedir: ao fechar (antes de abrir a sucessora ou de encerrar a etapa), acrescentar no fim UMA entrada `## <n> — <título da sessão> (<data>, <id da sessão>)` com linhas curtas: **Fez** (com os nomes que alguém procuraria depois: arquivos, telas, ferramentas), **Decidiu** (o que ficou fechado, e por quem), **Ficou** (o que ficou aberto ou sem resposta, ou "nada"); e, SÓ quando houver (senão a linha não entra), **Descartou** (o que foi tentado ou pensado e rejeitado, com o porquê em poucas palavras, para ninguém tentar de novo), **Aprendizado** (o que a sessão aprendeu e serve para as próximas: um jeito que funciona, um erro para não repetir, um cuidado, uma descoberta, um comportamento estranho do app ou da ferramenta; se valer fora do projeto, vira também regra no CLAUDE.md, com o sim da pessoa) e **Diretrizes** (as orientações que a pessoa deu na sessão sobre como quer o trabalho, com as palavras dela quando der; a que valer para sempre vai também para a passagem ou, com o sim dela, para o CLAUDE.md). Não relê o arquivo inteiro, só acrescenta. Serve para achar depois em qual sessão algo foi feito.
 
 ---
 

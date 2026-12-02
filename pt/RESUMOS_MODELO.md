@@ -8,3 +8,6 @@
 - **Fez:** <o que a sessão fez, em uma linha curta, com os nomes que alguém procuraria: arquivos, telas, ferramentas>
 - **Decidiu:** <o que ficou fechado, e por quem, ou "nada">
 - **Ficou:** <o que ficou aberto ou sem resposta, ou "nada">
+- **Descartou:** <só quando houver: o que foi tentado ou pensado e rejeitado, e por quê>
+- **Aprendizado:** <só quando houver: um jeito que funciona, um erro para não repetir, um cuidado, uma descoberta>
+- **Diretrizes:** <só quando houver: as orientações que a pessoa deu sobre como quer o trabalho>
