@@ -2,7 +2,7 @@
 
 > **Nota:** este guia é o caminho manual. Se você instalou o Quota Keeper como plugin, rode `/jns-quota-keeper:setup` em vez dele (veja "Instalar como plugin" no `README.md`).
 
-> **Feito por Jaber Felippe Neto (JN Softworks).** Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode copiar, adaptar e repassar, desde que mantenha o nome do autor e o link da licença. Os scripts estão sob a licença MIT, que também pede para manter o crédito. Versão 1.0, novembro de 2026.
+> **Feito por Jaber Felippe Neto (JN Softworks).** Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode copiar, adaptar e repassar, desde que mantenha o nome do autor e o link da licença. Os scripts estão sob a licença MIT, que também pede para manter o crédito. Versão 1.2, dezembro de 2026.
 
 Este arquivo é para o Claude. Se você é a pessoa: não precisa ler. O Claude vai mostrar uma caixa de perguntas por tática e só muda o que você aceitar.
 
@@ -28,18 +28,19 @@ Este arquivo é para o Claude. Se você é a pessoa: não precisa ler. O Claude 
 8. **Em dúvida, pare e pergunte.** Se algo daqui não bater com o computador da pessoa (ferramenta com outro nome, opção que não existe, erro), diga o que achou e pergunte. Não invente.
 9. **Nomes de ferramentas e opções mudam.** Os daqui são de novembro de 2026. Procure pelo nome com ToolSearch; se não achar, diga e siga sem aquela parte.
 
-**Os três modos da pergunta `Modo` (Caixa 1, pergunta 4).** Valem para as Caixas 2 em diante:
-- **Rápido:** siga a seção "Pacote recomendado (modo Rápido)", em três grupos. (1) Mostre, numa mensagem só, as três tabelas, resumidas em palavras simples. (2) Uma chamada do AskUserQuestion com duas perguntas: cabeçalho `Pacote`, opções `Instalar o grupo 1` / `Ver caixa por caixa` / `Cancelar` (cada uma com a consequência em uma linha, como na seção), e a pergunta `Espera longa` da Caixa 2, igual, que decide o cache de 1 hora. (3) Com "Instalar o grupo 1": faça os passos das caixas só para as partes do Grupo 1, sem mais perguntas. (4) Uma chamada com as perguntas do Grupo 2 (marcar várias); instale o marcado, o desmarcado vai para "Recusadas". (5) Diga em uma linha que o Grupo 3 existe e se liga depois, pela Caixa 7, caixa por caixa; ele não é instalado, nem perguntado, nem vai para "Recusadas". (6) Faça a Caixa 10 como está e termine na Caixa final. "Ver caixa por caixa" passa para o segundo modo; "Cancelar" encerra sem mudar mais nada (a cópia de segurança da Caixa 1 já existe).
+**Os quatro modos da pergunta `Modo` (Caixa 1, pergunta 4).** Valem para as Caixas 2 em diante:
+- **Rápido:** siga a seção "Pacote recomendado (modo Rápido)", em três grupos. (1) Mostre, numa mensagem só, o "Aviso do Rápido" (no começo daquela seção) e as três tabelas, resumidas em palavras simples. (2) Uma chamada do AskUserQuestion com duas perguntas: cabeçalho `Pacote`, opções `Instalar o grupo 1` / `Ver caixa por caixa` / `Cancelar` (cada uma com a consequência em uma linha, como na seção), e a pergunta `Espera longa` da Caixa 2, igual, que decide o cache de 1 hora. (3) Com "Instalar o grupo 1": faça os passos das caixas só para as partes do Grupo 1, sem mais perguntas. (4) Uma chamada com as perguntas do Grupo 2 (marcar várias); instale o marcado, o desmarcado vai para "Recusadas". (5) Diga em uma linha o que ficou de fora (o Grupo 3: sucessora automática, estepes, Remote Control, aprovação automática nos estepes, token e rodadas sem tela) e como pôr depois: pedir a Caixa 7 ou rodar a instalação de novo no modo Completo; o Grupo 3 não é instalado, nem perguntado, nem vai para "Recusadas". (6) Faça a Caixa 10 como está e termine na Caixa final. "Ver caixa por caixa" passa para o segundo modo; "Cancelar" encerra sem mudar mais nada (a cópia de segurança da Caixa 1 já existe).
+- **Completo:** tudo, inclusive o avançado. (1) Mostre as três tabelas, como no Rápido, sem o aviso dele. (2) Faça a pergunta `Espera longa` da Caixa 2. (3) Instale o Grupo 1 e o Grupo 2 inteiro, sem a pergunta `Pacote` e sem a caixa do Grupo 2, com a resposta "(Recomendado)" de cada caixa; pule só o que a tabela de dependências manda pular (sem Python, janela de 200 mil, "Chave de API") e deixe o `Relatório diário` para o passo 4. (4) Faça a Caixa 7 inteira, pergunta por pergunta, como no caixa por caixa: cada pergunta sensível vai sozinha, com o Resumo de riscos, e nada dela entra sem um sim. Depois pergunte o `Relatório` da Caixa 8 (com "(Recomendado)" se `Token` foi "Sim, me guie"). (5) Caixa 10 e Caixa final.
 - **Caixa por caixa:** uma caixa de perguntas por tática, na ordem. Grave o que a pessoa aceitar sem perguntar de novo.
 - **Caixa por caixa, conferindo:** como o anterior e, antes de cada gravação (linha no `settings.json`, hook, cópia de script, regra no CLAUDE.md), mostre o trecho exato e pergunte, com opções `Gravar` / `Não gravar`. "Não gravar" é recusa daquela parte (vai para "Recusadas").
 
-**O que é "sensível"** (nos dois modos caixa por caixa, sempre perguntado um a um, com o resumo de riscos; no Rápido, nem instalado nem perguntado, porque está todo no Grupo 3): tudo que muda permissão ou o modo padrão de permissão; aprova ações sozinho (hook que aprova, regra de permitir); abre sessões sozinho; liga o Remote Control; ou grava token. Está marcado "(sensível)" nas caixas.
+**O que é "sensível"** (nos dois modos caixa por caixa e no Completo, sempre perguntado um a um, com o resumo de riscos; no Rápido, nem instalado nem perguntado, porque está todo no Grupo 3): tudo que muda permissão ou o modo padrão de permissão; aprova ações sozinho (hook que aprova, regra de permitir); abre sessões sozinho; liga o Remote Control; ou grava token. Está marcado "(sensível)" nas caixas.
 
 **Dependências entre as perguntas.** Antes de cada caixa (e na caixa do Grupo 2, no Rápido), pule as perguntas cuja condição não vale: a condição vem junto do cabeçalho, como "(só se ...)", e a tabela abaixo reúne as demais. Diga em uma linha o que pulou e por quê (ex.: "pulei os estepes porque você não escolheu a sucessora automática"). Pergunta pulada conta como a resposta que não instala nada e não vai para "Recusadas": se a pessoa mudar de ideia, basta pedir a caixa de novo.
 
 | Se... | Pule | O que a pessoa perde |
 |---|---|---|
-| Não há Python (Caixa 1, passo 3) | `Freio`, `Trava`, `Lembrete`, `Token`, `Hook estepe`, `Vigia`, `Medir plano`, `Skill uso`, `Relatório` | Scripts e hooks; ficam só as regras de texto |
+| Não há Python (Caixa 1, passo 3) | `Freio`, `Trava`, `Lembrete`, `Token`, `Hook estepe`, `Vigia`, `Medir plano`, `Skill uso`, `Relatório`, `Atualização` | Scripts e hooks; ficam só as regras de texto |
 | `Onde usa` = "Terminal", ou não há `start_session` | Na Caixa 7, tudo menos `Token` e `Permissões` | Sucessora visível no app; fica o caminho B ou a regra "[Eu abro]" |
 | `Onde usa` = "App desktop" ou "Os dois" | `Token`, `Permissões` | Nada: no app, o token não faz falta |
 | `Plano` = "Chave de API" | `Antes/depois`, `Medir plano`, `Token` | A conta em % da cota (não existe nesse plano) |
@@ -50,7 +51,7 @@ Este arquivo é para o Claude. Se você é a pessoa: não precisa ler. O Claude 
 | `Recusa` não é "Sessão de estepe" | `Estepes`, `Hook estepe` | Sem você na tela, a troca espera sua mensagem ou usa a reserva |
 | `Agendada` = "Não liberar" | `Auto padrão` | A reserva por tarefa agendada |
 | `Token` não é "Sim, me guie" | `Permissões` | As rodadas sem tela |
-| Modo Rápido | A Caixa 7 inteira (Grupo 3) | Nada agora: se liga depois |
+| Modo Rápido | A Caixa 7 inteira (Grupo 3) | Sucessora automática, estepes, Remote Control, aprovação automática nos estepes, token e rodadas sem tela, até pedir a Caixa 7 ou rodar o modo Completo |
 
 Combinações que funcionam pela metade (se a pessoa escolher uma, diga em uma linha o que ela perde):
 - Troca de sessão sem `Vigia`: depende de o Claude notar o tamanho da conversa; no uso do autor, 14 de 36 trocas passaram do ponto antes do vigia.
@@ -68,7 +69,7 @@ Combinações que funcionam pela metade (se a pessoa escolher uma, diga em uma l
 
 **Arquivos deste pacote** (caminhos a partir da pasta onde está o `START_HERE.md`):
 - `pt/GUIA.md` (este), `pt/DETALHES.md` (detalhe de cada pergunta, lido só quando a pessoa pede), `pt/PASSAGEM_MODELO.md` e `pt/RESUMOS_MODELO.md` (modelos dos arquivos de passagem e de resumos)
-- `scripts/`: `spend_watch.py` (vigia de gasto), `agent_limit.py` (freio de agentes), `session_relay.py` (rodadas sem tela), `measure_point.py` (medir quanto vale 1% do plano), `check_settings.py` (conferir o `settings.json`), `spare_allow.py` (aprova sozinho só as ações nos estepes), `copy_lock.py` (trava de cópia: impede que agentes de duas sessões mexam na mesma cópia de trabalho), `handoff_reminder.py` (lembrete no começo da sessão para ler a passagem), `usage_report.py` (relatório de onde foram os tokens; só lê e imprime), `daily_report.py` (relatório diário de ontem e lembrete uma vez por dia; só lê os registros locais e grava os próprios marcadores)
+- `scripts/`: `spend_watch.py` (vigia de gasto), `agent_limit.py` (freio de agentes), `session_relay.py` (rodadas sem tela), `measure_point.py` (medir quanto vale 1% do plano), `check_settings.py` (conferir o `settings.json`), `spare_allow.py` (aprova sozinho só as ações nos estepes), `copy_lock.py` (trava de cópia: impede que agentes de duas sessões mexam na mesma cópia de trabalho), `handoff_reminder.py` (lembrete no começo da sessão para ler a passagem), `usage_report.py` (relatório de onde foram os tokens; só lê e imprime), `daily_report.py` (relatório diário de ontem e lembrete uma vez por dia; só lê os registros locais e grava os próprios marcadores), `update_notice.py` (aviso de versão nova com regras novas e lembrete semanal opcional de procurar atualização; não usa rede)
 - `skills/usage-report/SKILL.md` (skill que roda o relatório de uso) e `LICENSE.md`
 
 **Pasta de configuração:** a indicada pela variável de ambiente `CLAUDE_CONFIG_DIR`, se definida (confira: PowerShell `$env:CLAUDE_CONFIG_DIR`; Mac e Linux `echo $CLAUDE_CONFIG_DIR`); senão, a `.claude` dentro da pasta do usuário (Windows: `C:\Users\<nome>\.claude`; Mac: `/Users/<nome>/.claude`; Linux: `/home/<nome>/.claude`). "Pasta de configuração" e `<pasta de configuração>` querem sempre dizer essa pasta. Nos comandos dos hooks e nas regras, use o caminho completo com barras `/`, inclusive no Windows. Antes de copiar o primeiro arquivo para `hooks`, `tools` ou `modelos` dentro dela, crie a subpasta se não existir. `check_settings.py` e `measure_point.py` já leem `CLAUDE_CONFIG_DIR` sozinhos.
@@ -85,13 +86,21 @@ O script aceita arquivo com BOM, avisa se uma chave aparece repetida (dois `"hoo
 
 ## Atualização 1.1 (dezembro de 2026) — para quem já instalou
 
-Se a seção `## Quota Keeper` do CLAUDE.md da pessoa já tem a regra "Resumos" (versão 1.0, que só falava de **Fez**, **Decidiu** e **Ficou**), faça só isto, avisando em uma linha antes, e pare (não refaça as caixas, a não ser que a pessoa peça):
+Se a seção `## Quota Keeper` do CLAUDE.md da pessoa já tem a regra "Resumos" sem a linha **Aprendizado** (versão 1.0, que só falava de **Fez**, **Decidiu** e **Ficou**), faça só isto, avisando em uma linha antes, e depois siga para a Atualização 1.2 (não refaça as caixas, a não ser que a pessoa peça):
 1. Troque o texto da regra "Resumos" pelo da Caixa 6 (agora com as linhas opcionais **Descartou**, **Aprendizado** e **Diretrizes**). Se a pessoa mudou a regra antiga por conta própria, mostre as duas versões e pergunte qual fica.
 2. Copie `pt/RESUMOS_MODELO.md` de novo para `<pasta de configuração>/modelos/RESUMOS_MODELO.md`.
 3. Procure nos projetos da pessoa os arquivos `RESUMOS*.md` com linha **Observações** ou **Observação** (alguns criaram essa linha por conta própria). Renomeie a linha para **Aprendizado**; se a mesma entrada já tiver **Aprendizado**, junte o texto nela. Guarde uma cópia de cada arquivo antes e não mude mais nada das entradas antigas.
 4. Diga em uma linha o que mudou e quantos arquivos foram trocados.
 
-Quem não tem a regra "Resumos" no CLAUDE.md segue o guia normal, do começo.
+Quem tem a seção `## Quota Keeper` sem a regra "Resumos", ou já com **Aprendizado**, não tem nada a fazer aqui: passe para a Atualização 1.2. Quem não tem a seção segue o guia normal, do começo.
+
+## Atualização 1.2 (dezembro de 2026) — para quem já instalou
+
+Vale para quem já tem a seção `## Quota Keeper` no CLAUDE.md (depois da Atualização 1.1, se ela também faltava). Avise em uma linha antes, faça só isto e pare (não refaça as caixas, a não ser que a pessoa peça):
+1. Faça a pergunta `Atualização` da Caixa 8 (pergunta 6, com o Resumo) e os passos da resposta. Caminho manual: os passos copiam e registram o `update_notice.py`. Plugin: o hook já vem registrado; só grave a escolha do lembrete semanal.
+2. Diga em uma linha que o Quota Keeper não procura atualização sozinho e como procurar (Caixa final, item 8).
+3. Se o CLAUDE.md não tem nenhuma regra da Caixa 7 (como "Sucessora:") nem recusa dela em "Recusadas", a instalação foi no modo Rápido: diga em uma linha o que ficou de fora (sucessora automática, estepes, Remote Control, aprovação automática nos estepes, token e rodadas sem tela) e que a pessoa pode pedir "rode a Caixa 7 do guia do Quota Keeper". Não rode sem ela pedir.
+4. No fim, grave a versão aplicada: `python <pasta do pacote>/scripts/update_notice.py --applied` (no plugin, `sh "<pasta do plugin>/scripts/run.sh" update_notice.py --applied`). Sem Python, pule.
 
 ## Por que funciona
 
@@ -133,7 +142,7 @@ Use estas explicações curtas quando uma palavra aparecer. Não leia a lista to
 Diga isto à pessoa, curto, antes da Caixa 1. Cada pergunta traz o resumo dos riscos dela; aqui está o que vale para o pacote todo.
 
 - **O que o pacote muda:** o `CLAUDE.md` (uma seção "Quota Keeper"), o `settings.json` (variáveis em `"env"`, hooks e, só na Caixa 7, permissões) e scripts, modelos e uma skill copiados para a pasta de configuração. Mais nada, e só o que a pessoa aceitar.
-- **Rede:** nenhum script do pacote faz chamada de rede. O `copy_lock.py` só roda `ps` (Mac e Linux) e a si mesmo. O `session_relay.py` roda o comando `claude` (que, como todo uso do Claude, manda a conversa à Anthropic) e, no Windows, `taskkill` só no processo que ele mesmo abriu. O `daily_report.py` só lê os registros locais e grava os próprios marcadores em `quota_keeper/`.
+- **Rede:** nenhum script do pacote faz chamada de rede (nem para procurar atualização: isso a pessoa faz, ver a Caixa final). O `copy_lock.py` só roda `ps` (Mac e Linux) e a si mesmo. O `session_relay.py` roda o comando `claude` (que, como todo uso do Claude, manda a conversa à Anthropic) e, no Windows, `taskkill` só no processo que ele mesmo abriu. O `daily_report.py` só lê os registros locais e grava os próprios marcadores em `quota_keeper/`. O `update_notice.py` só lê a versão do pacote e grava os próprios marcadores em `quota_keeper/`.
 - **Permissões:** um hook roda com as permissões do usuário, como qualquer programa dele. Nada daqui contorna as aprovações do Claude Code, salvo o que cada caixa marcada "(sensível)" disser com todas as letras.
 - **Se o Python faltar ou um hook der erro:** o Claude Code mostra o erro e segue. Um hook só bloqueia uma ação quando termina com código de saída 2 (no começo de sessão, nem isso: só mostra o erro) ou quando responde "negar" de propósito, com mensagem, como o freio e a trava deste pacote. Erro com outro código não bloqueia. Python ausente = a parte com script não funciona, nada mais quebra. (Confira na documentação dos hooks se a versão da pessoa mudou isso.)
 - **Pode gastar mais?** Algumas táticas podem gastar MAIS em certos usos: o cache de 1 hora (gravar custa 2 vezes), sessões novas (releem tudo que carregam no começo) e estepes (sessões reservas: um turno curto ao nascer, depois arquivadas). Cada caixa diz quando.
@@ -143,9 +152,11 @@ Diga isto à pessoa, curto, antes da Caixa 1. Cada pergunta traz o resumo dos ri
 
 ## Pacote recomendado (modo Rápido)
 
-O que o modo Rápido mostra antes de instalar, em três grupos. Caminhos são da pasta de configuração; "regra" é uma linha no `CLAUDE.md`. Tudo vale na próxima sessão. Os passos de cada parte são os da caixa dela, com a resposta "(Recomendado)" salvo indicação aqui. Cada linha diz a caixa e o cabeçalho da pergunta; o detalhe, se a pessoa pedir, está em `pt/DETALHES.md` (por exemplo, "Caixa 2 · Agentes").
+**Aviso do Rápido** (mostre no começo da tela, antes das tabelas): o Rápido deixa de fora o Grupo 3 inteiro: sucessora automática, estepes, Remote Control, aprovação automática nos estepes, token e rodadas sem tela. Nada disso é instalado nem perguntado agora. Dá para pôr depois, pedindo "rode a Caixa 7 do guia do Quota Keeper" ou rodando a instalação de novo no modo Completo.
 
-**Grupo 1 — Adotar (instala com um ok).** Só regras, dois modelos de arquivo e ajustes em `"env"`. Nada aprova, bloqueia nem muda permissão.
+O que os modos Rápido e Completo mostram antes de instalar, em três grupos. Caminhos são da pasta de configuração; "regra" é uma linha no `CLAUDE.md`. Tudo vale na próxima sessão. Os passos de cada parte são os da caixa dela, com a resposta "(Recomendado)" salvo indicação aqui. Cada linha diz a caixa e o cabeçalho da pergunta; o detalhe, se a pessoa pedir, está em `pt/DETALHES.md` (por exemplo, "Caixa 2 · Agentes").
+
+**Grupo 1 — Adotar (instala com um ok).** Regras, dois modelos de arquivo, ajustes em `"env"` e o aviso de atualização (um script de começo de sessão que só mostra uma linha). Nada aprova, bloqueia nem muda permissão.
 
 | Parte (caixa) | O que instala | Risco | Como desfazer |
 |---|---|---|---|
@@ -158,6 +169,7 @@ O que o modo Rápido mostra antes de instalar, em três grupos. Caminhos são da
 | Cache de 1 hora (2: `Espera longa`), só se os agentes esperam mais de 5 minutos | `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` | Gravar custa 2 vezes; sem esperas longas, gasta mais | Apagar a linha em `"env"` |
 | Passagem e resumos, troca de sessão, uma tarefa por sessão (6: `Passagem`, `Troca`, `Uma tarefa`) | Regras e os dois modelos em `modelos/`; troca em ~250 mil (~100 mil na janela de 200 mil) | Arquivos novos nos projetos, sem perguntar; passagem velha leva a sessão nova ao ponto errado | Apagar as linhas e os modelos; arquivos já criados ficam |
 | Uso antes e depois de tarefa grande (8: `Antes/depois`), não com "Chave de API" | Regra | Nenhum relevante | Apagar a linha |
+| Aviso de atualização e lembrete semanal (8: `Atualização`), com Python | `hooks/update_notice.py` em `"SessionStart"` (matcher `startup`); lembrete semanal ligado | Uma linha no começo da sessão: uma vez por semana e quando você instalar versão com regras novas | `update_notice.py --weekly off`; ou tirar a entrada e apagar o script |
 | Conferir gastando menos e fim de turno (9: "Prova barata", "Testes por partes", "Não pagar duas vezes" e os três de `Fim do turno`) | Regras | Defeito só visível pode passar; mensagem final um pouco maior | Apagar as linhas |
 
 Ficam fora do Rápido, sem ir para "Recusadas", porque pedem escolha da pessoa: "Duas revisões só no sensível" (Caixa 9) e "Experimental: Opus coordena" (Caixa 5). Ela pode pedir depois.
@@ -167,7 +179,7 @@ Opções da pergunta `Pacote`:
 - **Ver caixa por caixa** — Nada é instalado agora; passo a uma caixa de perguntas por tática, com os riscos de cada uma.
 - **Cancelar** — Paro aqui; só a cópia de segurança da Caixa 1 foi feita.
 
-**Grupo 2 — Testar acompanhando (a pessoa marca numa caixa só).** Scripts que rodam sozinhos (hooks) ou mudam a conversa. Nenhum aprova ação; o freio e a trava só podem negar. Vale olhar os primeiros dias. Cada um tem um teste na caixa dele (só com sim).
+**Grupo 2 — Testar acompanhando (no Rápido, a pessoa marca numa caixa só; no Completo, entra inteiro).** Scripts que rodam sozinhos (hooks) ou mudam a conversa. Nenhum aprova ação; o freio e a trava só podem negar. Vale olhar os primeiros dias. Cada um tem um teste na caixa dele (só com sim).
 
 | Parte (caixa) | O que instala | Risco | Como desfazer |
 |---|---|---|---|
@@ -186,7 +198,7 @@ Como perguntar (uma chamada, `multiSelect: true` nas duas perguntas, cada opçã
 - Sem Python, tire todas as opções menos `Compactar em 50%` (a pergunta `Hooks` não é feita) e diga isso em uma linha.
 - Antes da caixa, mostre o resumo (Ganha / Arrisca / Se não ligar / Desfazer) de cada opção, tirado da tabela (vale o item 3 de "Como conduzir").
 
-**Grupo 3 — Avançado, não ligar no começo (o Rápido não instala nem pergunta).** É tudo da Caixa 7. Diga que existe e que se liga depois, caixa por caixa (basta pedir "rode a Caixa 7 do guia do Quota Keeper"), de preferência depois de uma ou duas semanas com o resto. Quem ligar o token ou as rodadas sem tela deve ligar também o `Relatório diário` (Grupo 2): ele mostra, uma vez por dia, sessões escondidas e conta subindo sem explicação. Detalhe de cada parte: `pt/DETALHES.md`, Caixa 7.
+**Grupo 3 — Avançado, não ligar no começo (o Rápido não instala nem pergunta; o Completo pergunta, uma por uma).** É tudo da Caixa 7. No Rápido, diga que existe e que se liga depois, caixa por caixa (basta pedir "rode a Caixa 7 do guia do Quota Keeper") ou pelo modo Completo, de preferência depois de uma ou duas semanas com o resto. Quem ligar o token ou as rodadas sem tela deve ligar também o `Relatório diário` (Grupo 2): ele mostra, uma vez por dia, sessões escondidas e conta subindo sem explicação. Detalhe de cada parte: `pt/DETALHES.md`, Caixa 7.
 
 | Parte (Caixa 7) | O que instalaria | Por que fica para depois | Como desfazer, se ligar |
 |---|---|---|---|
@@ -223,12 +235,13 @@ Perguntas:
    - **Não sei** — Tudo bem: o guia fica no geral e diz, em cada caixa, o que depende do plano.
 
 4. **Como instalo o que você aceitar?** — cabeçalho `Modo`
-   > **Resumo** — **Ganha:** Rápido = poucos cliques; "conferindo" = você vê as linhas exatas antes de gravar. **Arrisca:** no Rápido, um ok instala o Grupo 1 (regras e ajustes sem permissão). **Se não ligar:** não há "não": só muda como pergunto. **Desfazer:** como em "Riscos gerais e como desfazer tudo".
-   - **Rápido (Recomendado)** — Uma tela com o pacote recomendado, o risco de cada parte e como desfazer. Um ok instala o básico (regras e ajustes sem permissão); os hooks você marca numa caixa só; o avançado (sessões abertas sozinhas, aprovação automática, token) não é instalado agora.
+   > **Resumo** — **Ganha:** Rápido = poucos cliques; Completo = tudo, inclusive o avançado; "conferindo" = você vê as linhas exatas antes de gravar. **Arrisca:** no Rápido, um ok instala o Grupo 1 (regras e ajustes sem permissão) e o avançado fica de fora; no Completo, se você aceitar na Caixa 7, o Claude abre sessões e aprova ações sozinho. **Se não ligar:** não há "não": só muda como pergunto. **Desfazer:** como em "Riscos gerais e como desfazer tudo".
+   - **Rápido (Recomendado)** — Uma tela, um ok: instala o básico (regras e ajustes sem permissão); os hooks você marca numa caixa só. Fica de fora: sucessora automática, estepes, Remote Control, aprovação automática e rodadas sem tela. Dá para pôr depois.
+   - **Completo** — Instala o básico e todos os hooks, depois faz a Caixa 7 uma pergunta por vez. Se você aceitar, o Claude abre e arquiva sessões sozinho, cria estepes, aprova ações neles e liga o Remote Control. Mais perguntas, mais demorado.
    - **Caixa por caixa** — Uma caixa de perguntas por tática, com os riscos de cada uma. Gravo o que você aceitar sem perguntar de novo.
    - **Caixa por caixa, conferindo** — Como a anterior e, antes de cada gravação (settings.json, hook, regra), mostro as linhas exatas e espero seu ok. Máximo controle, mais cliques.
 
-Na pergunta 3 não ponha "(Recomendado)" em nenhuma opção: é um fato sobre a pessoa. A pergunta 4 conduz a instalação: ver "Os três modos da pergunta `Modo`" no começo do guia.
+Na pergunta 3 não ponha "(Recomendado)" em nenhuma opção: é um fato sobre a pessoa. A pergunta 4 conduz a instalação: ver "Os quatro modos da pergunta `Modo`" no começo do guia.
 
 Passos:
 1. Faça uma cópia de segurança de cada arquivo que existir, ao lado do original, com a data de hoje (relógio do computador) no nome: `<pasta de configuração>/settings.json` → `settings.json.antes-quota-keeper-<AAAA-MM-DD>`, e o CLAUDE.md escolhido → `CLAUDE.md.antes-quota-keeper-<AAAA-MM-DD>`. Diga à pessoa onde ficaram.
@@ -247,7 +260,7 @@ Passos:
    Se a seção "Quota Keeper" (ou "Economia de tokens", nome antigo) já existir, atualize a que existe, nunca crie outra. O mesmo vale para as configurações e os hooks das caixas seguintes: se já estão no `settings.json`, atualize, nunca duplique.
 3. Confira se há Python 3 (`python --version` ou `python3 --version`). Os scripts das Caixas 5, 6, 7 e 8 precisam dele. Se não houver, avise que essas partes precisam do Python (https://www.python.org/downloads/) e siga com o resto.
 4. Guarde a resposta de "Onde usa": a Caixa 7 depende dela.
-5. Guarde a resposta de "Modo": ela decide como as Caixas 2 em diante seguem (os três modos, no começo do guia). Com "Rápido", depois dos passos desta caixa siga o roteiro do Rápido (tabelas do "Pacote recomendado (modo Rápido)", pergunta `Pacote`, caixa do Grupo 2) em vez de abrir a Caixa 2. Com os outros dois, siga caixa por caixa.
+5. Guarde a resposta de "Modo": ela decide como as Caixas 2 em diante seguem (os quatro modos, no começo do guia). Com "Rápido", depois dos passos desta caixa siga o roteiro do Rápido (aviso e tabelas do "Pacote recomendado (modo Rápido)", pergunta `Pacote`, caixa do Grupo 2) em vez de abrir a Caixa 2. Com "Completo", siga o roteiro do Completo. Com os outros dois, siga caixa por caixa.
 6. Guarde a resposta de "Plano": as Caixas 7 e 8 dependem dela. Nunca suponha o plano, nem pelo que uma ferramenta mostrar. Com "Não sei", fale de forma geral ("se o seu plano tiver limite semanal em %...") e deixe a pessoa decidir. Se ela quiser descobrir, mostre o que a tela de uso diz (no app, a ferramenta `get_usage`; no terminal, `/usage`) e peça que confirme; sem confirmação, fica "Não sei".
 
 **Recusas, em todas as caixas:** cada tática respondida "Não" (ou desmarcada) vira uma linha em "Recusadas", com o nome dela, para nenhuma sessão perguntar de novo.
@@ -516,7 +529,7 @@ Texto da regra (na troca de sessão, grave uma das duas versões):
 
 ## Caixa 7 — Sessão sucessora automática (a mais trabalhosa)
 
-**O que isto faz:** na hora de trocar de sessão (Caixa 6), o próprio Claude abre a sucessora, que começa pela passagem e pode abrir a próxima do mesmo jeito. Conforme as respostas, grava regras no `CLAUDE.md` e pode gravar no `settings.json` regras de permitir e o modo automático como padrão, instalar um hook (programa que o Claude Code roda antes de uma ação) que aprova ações nos "estepes" (sessões reservas, paradas e arquivadas) e guardar um token (chave de acesso) para rodadas sem tela. **A caixa toda é sensível:** não entra no modo Rápido (Grupo 3); quem quiser a roda depois, caixa por caixa.
+**O que isto faz:** na hora de trocar de sessão (Caixa 6), o próprio Claude abre a sucessora, que começa pela passagem e pode abrir a próxima do mesmo jeito. Conforme as respostas, grava regras no `CLAUDE.md` e pode gravar no `settings.json` regras de permitir e o modo automático como padrão, instalar um hook (programa que o Claude Code roda antes de uma ação) que aprova ações nos "estepes" (sessões reservas, paradas e arquivadas) e guardar um token (chave de acesso) para rodadas sem tela. **A caixa toda é sensível:** não entra no modo Rápido (Grupo 3); no Completo, é feita pergunta por pergunta; quem fez o Rápido a roda depois, caixa por caixa.
 **Avançado:** só depois de uma ou duas semanas com as outras táticas. Por quê, riscos e desfazer: `pt/DETALHES.md`, "Caixa 7".
 
 **Rodadas sem tela (caminho B e reserva do A):** a trava é **avisar a pessoa em uma linha ANTES de abrir qualquer sessão escondida** e lançar com `--reason "<motivo curto>" --notified`; o script anota cada rodada em `<pasta de configuração>/quota_keeper/relay_log.jsonl` (nunca o token).
@@ -637,7 +650,7 @@ Texto da regra (caminho B):
 
 Plano (Caixa 1): com "Chave de API", não faça as perguntas 2 e 3 (não há % semanal) e não as ponha em "Recusadas"; o vigia (pergunta 1) serve do mesmo jeito, porque avisa em tokens. Com "Team ou Enterprise" ou "Não sei", faça as duas, mas diga que só funcionam se a tela de uso mostrar um % de limite semanal; se, na hora de ler, não houver nenhum %, pare e avise a pessoa.
 
-Perguntas (são 5; a caixa de perguntas aceita 4 por chamada: faça em 2 chamadas, as perguntas 1 a 4 e depois a 5; pule as que não se aplicam):
+Perguntas (são 6; a caixa de perguntas aceita 4 por chamada: faça em 2 chamadas, as perguntas 1 a 4 e depois a 5 e a 6; pule as que não se aplicam):
 
 1. **Instalar o vigia de gasto?** — cabeçalho `Vigia` (só com Python)
    > **Resumo** — **Ganha:** aviso antes de a conversa ou um agente ficar caro demais. **Arrisca:** lê os registros locais só para contar; não bloqueia nem aprova nada; se falhar, fica mudo. **Se não ligar:** sem aviso de conversa grande; a troca de sessão (Caixa 6) depende de o Claude notar sozinho. **Desfazer:** apague `hooks/spend_watch.py` e as duas linhas dele em `"UserPromptSubmit"` e `"PostToolUse"`.
@@ -656,10 +669,15 @@ Perguntas (são 5; a caixa de perguntas aceita 4 por chamada: faça em 2 chamada
    > **Resumo** — **Ganha:** responde "onde foi minha cota?" com a soma por sessão e por modelo. **Arrisca:** lê as conversas locais só para contar; nada sai do PC. **Se não ligar:** o Claude responde sem o relatório pronto, mais lento e menos exato. **Desfazer:** apague `skills/usage-report/` e `tools/usage_report.py`.
    - **Sim** — Copio a skill para `<pasta de configuração>/skills/usage-report/`: ao perguntar "quanto gastei" ou "onde foi minha cota", o Claude roda um script que soma o gasto por sessão e por modelo.
    - **Não** — Nada é instalado.
-5. **Quer um relatório diário de uso?** — cabeçalho `Relatório` (só com Python; chamada própria, depois das 4 primeiras)
+5. **Quer um relatório diário de uso?** — cabeçalho `Relatório` (só com Python; segunda chamada, com a 6)
    > **Resumo** — **Ganha:** uma vez por dia o Claude pergunta se você quer o relatório de ontem (gasto deste PC por sessão e modelo; sessões sem tela sem aviso ou rodando há muito tempo; se a conta subiu mais do que este PC explica). **Arrisca:** uma linha de lembrete no começo de cada sessão nova; o script grava 3 arquivos pequenos. **Limite:** só vê este PC; a diferença com a conta é indício, não prova. **Se não ligar:** nenhum aviso de uso estranho. **Desfazer:** tire a entrada do `daily_report.py` em `"SessionStart"` e apague o script e a pasta `quota_keeper/`.
    - **Sim** — Copio o script e ponho um aviso no começo da sessão; na primeira mensagem do dia o Claude pergunta numa caixa "Quer o relatório de uso de ontem?" e só roda se você aceitar.
    - **Não** — Nada é instalado.
+6. **Lembrar uma vez por semana de procurar atualização?** — cabeçalho `Atualização` (só com Python; segunda chamada, com a 5)
+   > **Resumo** — **Ganha:** o Quota Keeper não procura atualização sozinho; uma vez por semana o Claude lembra, em uma linha no fim da resposta, e diz como procurar. Quando você instalar uma versão com regras novas, ele pergunta se aplica agora, daqui a 7 dias ou pula. **Arrisca:** uma linha por semana; o script não usa rede e só grava os próprios arquivos em `quota_keeper/`. **Se não ligar:** você precisa lembrar sozinho de procurar atualização. **Desfazer:** `update_notice.py --weekly off`; para tirar tudo, a entrada dele em `"SessionStart"` e o script.
+   - **Sim (Recomendado)** — Lembrete semanal e aviso quando você instalar uma versão com regras novas.
+   - **Só o aviso de versão nova** — Sem lembrete semanal; o Claude só pergunta quando você instalar uma versão com regras novas.
+   - **Não** — Nada é instalado; você procura e aplica atualizações por conta própria.
 
 Na pergunta 5, ponha "(Recomendado)" em **Sim** só se `Token` foi "Sim, me guie" ou se a pessoa usa rodadas sem tela (Caixa 7).
 
@@ -698,6 +716,17 @@ Passos:
       O hook fica em `"SessionStart"` com `matcher` `startup` (uma vez por sessão nova), nunca em `"UserPromptSubmit"`.
    3. Grave a regra. Rode `python <pasta de configuração>/tools/daily_report.py --test` (a última linha deve ser `ALL OK`).
    4. Diga à pessoa que o relatório só vê este PC e vale na próxima sessão (detalhe: Caixa 8 · Relatório). Comandos úteis: `daily_report.py --date AAAA-MM-DD` (outro dia), `--max-hours H` (alerta de sessão longa; padrão 8), `--record-account <%>` (grava o % semanal da conta).
+6. Pergunta 6 "Sim" ou "Só o aviso de versão nova":
+   1. Copie `scripts/update_notice.py` para `<pasta de configuração>/hooks/update_notice.py`.
+   2. No `settings.json`, em `"hooks"`, acrescente em `"SessionStart"` mais um item, separado dos outros (sem apagar nenhum):
+
+      ```json
+      "SessionStart": [
+        { "matcher": "startup", "hooks": [ { "type": "command", "command": "python \"<pasta de configuração>/hooks/update_notice.py\"", "timeout": 10 } ] }
+      ]
+      ```
+   3. Só no "Sim": rode `python <pasta de configuração>/hooks/update_notice.py --weekly on` (o primeiro lembrete vem daqui a 7 dias).
+   4. Rode `python <pasta de configuração>/hooks/update_notice.py --test` (a última linha tem que ser `ALL OK`) e `check_settings.py`. Não precisa de regra no CLAUDE.md: o próprio aviso diz ao Claude o que fazer. Para desligar tudo sem apagar, `"QUOTA_KEEPER_UPDATE_NOTICE": "0"` em `"env"`.
 
 Texto da regra:
 > - Vigia de gasto: quando aparecer um aviso "SPEND WATCH", contar à pessoa em uma linha, com o número, e propor o que fazer (passagem, sucessora, agente mais barato).
@@ -766,8 +795,10 @@ Sem perguntas. Diga à pessoa, em poucas linhas:
 1. O que mudou, por arquivo (CLAUDE.md, settings.json, scripts copiados), e onde estão as cópias de segurança.
 2. O que foi recusado (fica em "Recusadas" e não volta a ser oferecido).
 3. O que só vale a partir da próxima sessão (configurações e hooks).
-4. Como desfazer, uma linha para cada coisa instalada: cada regra (apagar a linha no CLAUDE.md); cada configuração (apagar a chave em `"env"` ou em `"permissions"` do `settings.json`); cada hook (apagar a entrada dele em `"hooks"` e o arquivo copiado: `spend_watch.py` em `"UserPromptSubmit"` e `"PostToolUse"`, `agent_limit.py` em `"PreToolUse"`, `copy_lock.py` em `"PreToolUse"` e `"SubagentStop"`, `handoff_reminder.py` e `daily_report.py` em `"SessionStart"`, `spare_allow.py` em `"PreToolUse"` mais `spares.txt`); cada script em `tools/` (no relatório diário, também a regra do CLAUDE.md e a pasta `<pasta de configuração>/quota_keeper/`); os modelos em `modelos/`; a skill de uso (apagar a pasta `skills/usage-report/`); e, se houver, o `<pasta de configuração>/relay_token.txt` (apagar o arquivo e, se um token foi criado, revogá-lo onde foi criado). Para tudo de uma vez: voltar as cópias de segurança da Caixa 1 e apagar os arquivos copiados. Diga também quando cada coisa passa a valer (a próxima sessão, para configurações, hooks e a skill).
+4. Como desfazer, uma linha para cada coisa instalada: cada regra (apagar a linha no CLAUDE.md); cada configuração (apagar a chave em `"env"` ou em `"permissions"` do `settings.json`); cada hook (apagar a entrada dele em `"hooks"` e o arquivo copiado: `spend_watch.py` em `"UserPromptSubmit"` e `"PostToolUse"`, `agent_limit.py` em `"PreToolUse"`, `copy_lock.py` em `"PreToolUse"` e `"SubagentStop"`, `handoff_reminder.py`, `daily_report.py` e `update_notice.py` em `"SessionStart"`, `spare_allow.py` em `"PreToolUse"` mais `spares.txt`); cada script em `tools/` (no relatório diário, também a regra do CLAUDE.md e a pasta `<pasta de configuração>/quota_keeper/`; no aviso de atualização, `quota_keeper/update_notice.json` e `quota_keeper/applied_version.txt`); os modelos em `modelos/`; a skill de uso (apagar a pasta `skills/usage-report/`); e, se houver, o `<pasta de configuração>/relay_token.txt` (apagar o arquivo e, se um token foi criado, revogá-lo onde foi criado). Para tudo de uma vez: voltar as cópias de segurança da Caixa 1 e apagar os arquivos copiados. Diga também quando cada coisa passa a valer (a próxima sessão, para configurações, hooks e a skill).
 5. O que ficou pela metade (por exemplo, a segunda marca da medição do plano). Se o teste do freio ou o do vigia ficou para depois, diga à pessoa para abrir uma sessão nova e pedir ali: "repita o teste do freio (ou do vigia) do guia do Quota Keeper".
 6. Se a Caixa 10 gravou o lembrete, a data em que ele vai aparecer.
-7. Se o modo foi Rápido: o Grupo 3 (Caixa 7) não foi instalado. Para ligar depois, de preferência após uma ou duas semanas, basta pedir "rode a Caixa 7 do guia do Quota Keeper".
-8. O crédito: "Táticas de Jaber Felippe Neto (JN Softworks), texto em CC BY 4.0, scripts em MIT." Se a pessoa for repassar o guia, que mande a pasta inteira, com o crédito.
+7. Se o modo foi Rápido, numa linha: ficou de fora o Grupo 3 (sucessora automática, estepes, Remote Control, aprovação automática nos estepes, token e rodadas sem tela); para pôr depois, de preferência após uma ou duas semanas, peça "rode a Caixa 7 do guia do Quota Keeper" ou rode a instalação de novo no modo Completo.
+8. Atualizações, com todas as letras: o Quota Keeper NÃO procura atualização sozinho; procure de vez em quando, com ou sem o lembrete semanal. Plugin: `claude plugin marketplace update jns-quota-keeper` e depois `claude plugin update jns-quota-keeper@jns-quota-keeper`. Caminho manual: baixe o ZIP novo de https://github.com/JNSoftworks/jns-quota-keeper (ou `git pull`) e diga "Leia `<caminho>/START_HERE.md` e siga". Se a versão nova tiver regras novas, o Claude pergunta antes de mudar qualquer coisa.
+9. Com Python, grave a versão instalada (é por ela que o aviso sabe o que é novo): `python <pasta do pacote>/scripts/update_notice.py --applied` (no plugin, o `--applied` da skill de instalação). Não mostre a saída à pessoa, só se der erro.
+10. O crédito: "Táticas de Jaber Felippe Neto (JN Softworks), texto em CC BY 4.0, scripts em MIT." Se a pessoa for repassar o guia, que mande a pasta inteira, com o crédito.

@@ -31,12 +31,12 @@ Esta caixa não instala nada: guarda quatro respostas que decidem o resto. A mud
 - **Desfazer:** nada a desfazer.
 
 ### Caixa 1 · Modo
-- **Por dentro:** escolhe como as outras caixas rodam. **Rápido:** uma tela com as tabelas do Grupo 1 (adotar), Grupo 2 (testar acompanhando) e Grupo 3 (avançado, não ligado agora); um ok instala o Grupo 1, uma caixa marca os hooks do Grupo 2. **Caixa por caixa:** uma caixa por tática. **Conferindo:** como o anterior, mas antes de cada gravação o Claude mostra as linhas exatas e você diz `Gravar` ou `Não gravar`.
-- **Ganha:** Rápido = menos cliques; "conferindo" = você vê o que entra em cada arquivo.
-- **Riscos:** no Rápido, o Grupo 1 entra com um ok: só regras no `CLAUDE.md`, dois modelos de arquivo e ajustes em `"env"` (nada aprova, bloqueia ou muda permissão). O que é sensível (permissão, aprovação automática, sessões abertas sozinhas, Remote Control, token) não é instalado nem perguntado no Rápido: fica na Caixa 7.
-- **Se não ligar:** não existe "não". O modo muda só a forma de perguntar; os arquivos gravados são os mesmos para as mesmas respostas. O Rápido deixa a Caixa 7 inteira para depois, e isso é de propósito.
+- **Por dentro:** escolhe como as outras caixas rodam. **Rápido:** uma tela com as tabelas do Grupo 1 (adotar), Grupo 2 (testar acompanhando) e Grupo 3 (avançado, não ligado agora); um ok instala o Grupo 1, uma caixa marca os hooks do Grupo 2. **Completo:** as mesmas tabelas; o Grupo 1 e o Grupo 2 inteiro entram sem caixa de marcar (menos o que não se aplica e o relatório diário, perguntado depois), e a Caixa 7 é feita pergunta por pergunta, cada parte sensível sozinha, com o resumo de riscos. **Caixa por caixa:** uma caixa por tática. **Conferindo:** como o anterior, mas antes de cada gravação o Claude mostra as linhas exatas e você diz `Gravar` ou `Não gravar`.
+- **Ganha:** Rápido = menos cliques; Completo = tudo de uma vez, inclusive o que o autor mais usa (sucessora automática, estepes, Remote Control); "conferindo" = você vê o que entra em cada arquivo.
+- **Riscos:** no Rápido, o Grupo 1 entra com um ok: só regras no `CLAUDE.md`, dois modelos de arquivo e ajustes em `"env"` (nada aprova, bloqueia ou muda permissão). O que é sensível (permissão, aprovação automática, sessões abertas sozinhas, Remote Control, token) não é instalado nem perguntado no Rápido: fica na Caixa 7. Por isso o Rápido deixa de fora a sucessora automática, os estepes, o Remote Control, a aprovação automática nos estepes, o token e as rodadas sem tela; o aviso no começo da tela e o resumo final dizem isso. No Completo, se você aceitar na Caixa 7, o Claude passa a abrir e arquivar sessões sozinho, criar estepes, aprovar ações neles e ligar o Remote Control; são mais perguntas e leva mais tempo.
+- **Se não ligar:** não existe "não". O modo muda só a forma de perguntar; os arquivos gravados são os mesmos para as mesmas respostas. O Rápido deixa a Caixa 7 inteira para depois, e isso é de propósito: o guia recomenda ligá-la depois de uma ou duas semanas com o resto (peça "rode a Caixa 7 do guia do Quota Keeper" ou rode a instalação de novo no modo Completo).
 - **Desfazer:** ver "Riscos gerais e como desfazer tudo" no guia: voltar as cópias de segurança, ou apagar a seção do `CLAUDE.md`, as linhas do `settings.json` e os arquivos copiados.
-- **Dúvida de revisor cético:** "O Rápido não instala coisa demais sem eu ver?" Ele mostra o pacote antes (tabelas com risco e como desfazer) e só instala depois do seu ok; você pode escolher "Ver caixa por caixa" ou "Cancelar".
+- **Dúvida de revisor cético:** "O Rápido não instala coisa demais sem eu ver?" Ele mostra o pacote antes (tabelas com risco e como desfazer) e só instala depois do seu ok; você pode escolher "Ver caixa por caixa" ou "Cancelar". "Por que o Rápido é o recomendado, se deixa de fora o que mais ajuda?" Porque a Caixa 7 abre sessões e aprova ações sozinha, e só compensa com a passagem já funcionando; quem já sabe que quer tudo escolhe Completo.
 
 ## Caixa 2
 
@@ -466,7 +466,7 @@ Só se a pergunta 3 foi "Sim, me guie". Um passo por vez, esperando a pessoa diz
 
 ## Caixa 8
 
-Vale para as cinco perguntas: nenhum script desta caixa usa rede; nenhum bloqueia ou aprova ação do Claude Code (hooks que só imprimem um aviso); todos usam só a biblioteca padrão do Python. Se o Python não existir, o hook dá erro de comando não encontrado, o Claude Code mostra isso e segue o trabalho.
+Vale para as seis perguntas: nenhum script desta caixa usa rede; nenhum bloqueia ou aprova ação do Claude Code (hooks que só imprimem um aviso); todos usam só a biblioteca padrão do Python. Se o Python não existir, o hook dá erro de comando não encontrado, o Claude Code mostra isso e segue o trabalho.
 
 ### Caixa 8 · Vigia
 
@@ -546,6 +546,20 @@ O relatório mostra: tokens ponderados do dia neste PC (por modelo e as sessões
 **Desfazer:** tire a entrada do `daily_report.py` em `"SessionStart"` do `settings.json`; apague `tools/daily_report.py`, a regra do CLAUDE.md e a pasta `<pasta de configuração>/quota_keeper/`. Vale na próxima sessão. O `relay_log.jsonl` pode ser apagado a qualquer hora (volta na próxima rodada).
 
 **Dúvidas de um revisor cético:** "vigia minha atividade?" Só conta uso da sua conta neste PC, no seu computador; nada é enviado. "Prova que alguém roubou meu token?" Não: é indício; confira o painel da conta e, na dúvida, revogue o token. "Hook em Python em toda sessão?" Uma partida por sessão nova, e sai cedo se já avisou hoje.
+
+### Caixa 8 · Atualização
+
+**Por dentro:** copia `update_notice.py` para `hooks/` e o registra em `"SessionStart"` (matcher `startup`). No plugin, o hook já vem registrado. Ele tem dois trabalhos. (1) Aviso de versão nova: compara a versão instalada (a do `plugin.json` no plugin; a escrita no script na cópia manual) com a última que você aplicou (`quota_keeper/applied_version.txt`, gravado no fim da instalação com `--applied`). Se a instalada for mais nova, mostra ao Claude uma linha pedindo que, depois de responder sua primeira mensagem, pergunte: aplicar agora, lembrar em 7 dias (`--later`) ou pular esta versão (`--skip`). Aplicar é ler as seções "Atualização X" do guia, na ordem, e seguir; nada muda sem o seu sim. No máximo uma vez por dia. Sem `applied_version.txt`, se já houver outro sinal do Quota Keeper (a instalação marcada como feita, outro arquivo em `quota_keeper/` ou a seção no CLAUDE.md da pasta de configuração), conta como 1.0.0; se não houver nada, fica calado (instalação nova). (2) Lembrete semanal, só se você ligou (`--weekly on`): uma vez a cada 7 dias, uma linha pedindo ao Claude que, no fim da resposta, lembre você de procurar atualização e diga como.
+
+**Ganha:** você fica sabendo de regras novas sem ler o repositório, e lembra de procurar atualização.
+
+**Riscos:** uma linha por semana no fim de uma resposta e, a cada versão com regras novas, uma pergunta. O script não usa rede (o Quota Keeper NÃO procura atualização sozinho: ele só lembra você), lê só a própria versão, o `settings.json` e os próprios arquivos, e grava só `quota_keeper/update_notice.json` e `quota_keeper/applied_version.txt`. Fica calado nas rodadas sem tela. Se der erro, não mostra nada.
+
+**Se não ligar:** você precisa lembrar sozinho de procurar atualização (plugin: `claude plugin marketplace update jns-quota-keeper` e depois `claude plugin update jns-quota-keeper@jns-quota-keeper`; caminho manual: baixar o ZIP novo ou `git pull` e dizer "Leia `<caminho>/START_HERE.md` e siga").
+
+**Desfazer:** só o lembrete semanal: `update_notice.py --weekly off`. Tudo: tire a entrada do `update_notice.py` em `"SessionStart"`, apague o script e os dois arquivos acima; no plugin, ponha `"QUOTA_KEEPER_UPDATE_NOTICE": "0"` em `"env"`. Vale na próxima sessão.
+
+**Dúvida de revisor cético:** "ele baixa alguma coisa?" Não: não usa rede; quem atualiza é você. "Muda minhas regras sozinho?" Não: só pergunta; aplicar é seguir a seção do guia, com o seu sim.
 
 ## Caixa 9
 

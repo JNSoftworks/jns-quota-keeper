@@ -2,7 +2,7 @@
 
 > **Note:** this guide is the manual route. If you installed Quota Keeper as a plugin, run `/jns-quota-keeper:setup` instead (see "Install as a plugin" in `README.md`).
 
-> **Made by Jaber Felippe Neto (JN Softworks).** License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and share it, as long as you keep the author's name and the license link. The scripts are under the MIT license, which also asks you to keep the credit. Version 1.0, November 2026.
+> **Made by Jaber Felippe Neto (JN Softworks).** License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and share it, as long as you keep the author's name and the license link. The scripts are under the MIT license, which also asks you to keep the credit. Version 1.2, December 2026.
 
 This file is for Claude. If you are the person: you don't need to read it. Claude will show one question box per tactic and will change only what you accept.
 
@@ -28,18 +28,19 @@ This file is for Claude. If you are the person: you don't need to read it. Claud
 8. **When in doubt, stop and ask.** If something here doesn't match the person's computer (a tool with another name, an option that doesn't exist, an error), say what you found and ask. Don't make things up.
 9. **Tool and option names change.** The ones here are from November 2026. Look for them by name with ToolSearch; if you can't find one, say so and go on without that part.
 
-**The three modes of the `Mode` question (Box 1, question 4).** They apply from Box 2 on:
-- **Quick:** follow the "Recommended bundle (Quick mode)" section, in three groups. (1) Show, in a single message, the three tables, summarized in plain words. (2) One AskUserQuestion call with two questions: header `Bundle`, options `Install group 1` / `See box by box` / `Cancel` (each with its consequence in one line, as in that section), and Box 2's `Long waits` question, unchanged, which decides the 1-hour cache. (3) On "Install group 1": do the boxes' steps only for the Group 1 parts, without more questions. (4) One call with the Group 2 questions (pick several); install what is checked, what is unchecked goes to "Declined". (5) Say in one line that Group 3 exists and is turned on later, through Box 7, box by box; it is not installed, not asked and does not go to "Declined". (6) Run Box 10 as it is and finish with the final box. "See box by box" switches to the second mode; "Cancel" stops without changing anything else (the Box 1 backup already exists).
+**The four modes of the `Mode` question (Box 1, question 4).** They apply from Box 2 on:
+- **Quick:** follow the "Recommended bundle (Quick mode)" section, in three groups. (1) Show, in a single message, the "Quick mode warning" (at the start of that section) and the three tables, summarized in plain words. (2) One AskUserQuestion call with two questions: header `Bundle`, options `Install group 1` / `See box by box` / `Cancel` (each with its consequence in one line, as in that section), and Box 2's `Long waits` question, unchanged, which decides the 1-hour cache. (3) On "Install group 1": do the boxes' steps only for the Group 1 parts, without more questions. (4) One call with the Group 2 questions (pick several); install what is checked, what is unchecked goes to "Declined". (5) Say in one line what was left out (Group 3: automatic successor, spare sessions, Remote Control, automatic approval on spares, token and screenless rounds) and how to add it later: ask for Box 7 or run the setup again in Complete mode; Group 3 is not installed, not asked and does not go to "Declined". (6) Run Box 10 as it is and finish with the final box. "See box by box" switches to the second mode; "Cancel" stops without changing anything else (the Box 1 backup already exists).
+- **Complete:** everything, including the advanced part. (1) Show the three tables, as in Quick mode, without its warning. (2) Ask Box 2's `Long waits` question. (3) Install Group 1 and all of Group 2, without the `Bundle` question and without the Group 2 box, with each box's "(Recommended)" answer; skip only what the dependency table says to skip (no Python, 200k window, "API key") and leave the `Daily report` for step 4. (4) Run all of Box 7, question by question, as in box by box: each sensitive question is asked on its own, with its risk Summary, and nothing from it goes in without a yes. Then ask Box 8's `Daily report` (with "(Recommended)" if `Token` was "Yes, guide me"). (5) Box 10 and the final box.
 - **Box by box:** one question box per tactic, in order. Save what the person accepts without asking again.
 - **Box by box, checking:** like the one above and, before each write (a line in `settings.json`, a hook, a script copy, a rule in CLAUDE.md), show the exact piece and ask, with options `Write` / `Don't write`. "Don't write" is a decline of that part (it goes to "Declined").
 
-**What counts as "sensitive"** (in both box-by-box modes, always asked one by one, with the risk summary; in Quick mode, neither installed nor asked, because all of it is in Group 3): anything that changes permissions or the default permission mode; approves actions by itself (an approving hook, an allow rule); opens sessions by itself; turns on Remote Control; or saves a token. It is marked "(sensitive)" in the boxes.
+**What counts as "sensitive"** (in both box-by-box modes and in Complete mode, always asked one by one, with the risk summary; in Quick mode, neither installed nor asked, because all of it is in Group 3): anything that changes permissions or the default permission mode; approves actions by itself (an approving hook, an allow rule); opens sessions by itself; turns on Remote Control; or saves a token. It is marked "(sensitive)" in the boxes.
 
 **How the questions depend on each other.** Before each box (and in the Group 2 box, in Quick mode), skip the questions whose condition doesn't hold: the condition is written next to the header, as "(only if ...)", and the table below gathers the others. Say in one line what you skipped and why (for example: "I skipped the spares because you didn't choose the automatic successor"). A skipped question counts as the answer that installs nothing and does not go to "Declined": if the person changes their mind, they just ask for the box again.
 
 | If... | Skip | What the person loses |
 |---|---|---|
-| There is no Python (Box 1, step 3) | `Brake`, `Copy lock`, `Reminder`, `Token`, `Spare hook`, `Spend watch`, `Measure plan`, `Usage skill`, `Daily report` | Scripts and hooks; only the text rules remain |
+| There is no Python (Box 1, step 3) | `Brake`, `Copy lock`, `Reminder`, `Token`, `Spare hook`, `Spend watch`, `Measure plan`, `Usage skill`, `Daily report`, `Updates` | Scripts and hooks; only the text rules remain |
 | `Where used` = "Terminal", or there is no `start_session` | In Box 7, everything except `Token` and `Permissions` | A successor visible in the app; Path B or the "[I open it]" rule remains |
 | `Where used` = "Desktop app" or "Both" | `Token`, `Permissions` | Nothing: in the app, the token isn't needed |
 | `Plan` = "API key" | `Before/after`, `Measure plan`, `Token` | Counting in % of the quota (that plan doesn't have it) |
@@ -50,7 +51,7 @@ This file is for Claude. If you are the person: you don't need to read it. Claud
 | `Refused` isn't "Spare session" | `Spares`, `Spare hook` | Without you at the screen, the switch waits for your message or uses the fallback |
 | `Scheduled` = "Don't allow" | `Auto default` | The scheduled-task fallback |
 | `Token` isn't "Yes, guide me" | `Permissions` | The screenless rounds |
-| Quick mode | All of Box 7 (Group 3) | Nothing now: it is turned on later |
+| Quick mode | All of Box 7 (Group 3) | Automatic successor, spare sessions, Remote Control, automatic approval on spares, token and screenless rounds, until they ask for Box 7 or run Complete mode |
 
 Combinations that only half work (if the person picks one, say in one line what they lose):
 - Session switching without `Spend watch`: it depends on Claude noticing the conversation size; in the author's use, 14 of 36 switches went past the mark before the watch.
@@ -68,7 +69,7 @@ Combinations that only half work (if the person picks one, say in one line what 
 
 **Files in this package** (paths start from the folder where `START_HERE.md` is):
 - `en/GUIDE.md` (this one), `en/DETAILS.md` (details of each question, read only when the person asks), `en/HANDOFF_TEMPLATE.md` and `en/SUMMARIES_TEMPLATE.md` (templates for the handoff and summaries files)
-- `scripts/`: `spend_watch.py` (spend watch), `agent_limit.py` (agent brake), `session_relay.py` (screenless rounds), `measure_point.py` (measure how much 1% of the plan is worth), `check_settings.py` (check `settings.json`), `spare_allow.py` (approves only the actions on spares), `copy_lock.py` (copy lock: keeps agents of two sessions off the same working copy), `handoff_reminder.py` (session-start reminder to read the handoff), `usage_report.py` (report of where the tokens went; only reads and prints), `daily_report.py` (daily report of yesterday and a once-a-day reminder; only reads the local records and writes its own markers)
+- `scripts/`: `spend_watch.py` (spend watch), `agent_limit.py` (agent brake), `session_relay.py` (screenless rounds), `measure_point.py` (measure how much 1% of the plan is worth), `check_settings.py` (check `settings.json`), `spare_allow.py` (approves only the actions on spares), `copy_lock.py` (copy lock: keeps agents of two sessions off the same working copy), `handoff_reminder.py` (session-start reminder to read the handoff), `usage_report.py` (report of where the tokens went; only reads and prints), `daily_report.py` (daily report of yesterday and a once-a-day reminder; only reads the local records and writes its own markers), `update_notice.py` (notice when a new version with rule changes is installed, and an optional weekly reminder to check for updates; no network)
 - `skills/usage-report/SKILL.md` (skill that runs the usage report) and `LICENSE.md`
 
 **Config folder:** the folder named by the environment variable `CLAUDE_CONFIG_DIR`, if set (check: PowerShell `$env:CLAUDE_CONFIG_DIR`; Mac and Linux `echo $CLAUDE_CONFIG_DIR`); otherwise the `.claude` folder inside the user's home folder (Windows: `C:\Users\<name>\.claude`; Mac: `/Users/<name>/.claude`; Linux: `/home/<name>/.claude`). "Config folder" and `<config folder>` always mean this folder. In hook commands and in rules, use the full path with `/` slashes, on Windows too. Before copying the first file into `hooks`, `tools` or `templates` inside it, create the subfolder if it doesn't exist. `check_settings.py` and `measure_point.py` already read `CLAUDE_CONFIG_DIR` by themselves.
@@ -85,13 +86,21 @@ The script accepts a file with a BOM, warns if a key appears twice (two `"hooks"
 
 ## Update 1.1 (December 2026) — for people who already installed it
 
-If the person's CLAUDE.md `## Quota Keeper` section already has the "Summaries" rule (version 1.0, which only named **Did**, **Decided** and **Open**), do only this, saying so in one line first, and stop (don't redo the boxes unless the person asks):
+If the person's CLAUDE.md `## Quota Keeper` section already has the "Summaries" rule without the **Learned** line (version 1.0, which only named **Did**, **Decided** and **Open**), do only this, saying so in one line first, and then go on to Update 1.2 (don't redo the boxes unless the person asks):
 1. Replace the "Summaries" rule text with the one in Box 6 (now with the optional lines **Discarded**, **Learned** and **Guidelines**). If the person changed the old rule on their own, show both versions and ask which one stays.
 2. Copy `en/SUMMARIES_TEMPLATE.md` again to `<config folder>/templates/SUMMARIES_TEMPLATE.md`.
 3. Search the person's projects for `SUMMARIES*.md` files with an **Observations**, **Observation** or **Notes** line (some people added it on their own). Rename that line to **Learned**; if the same entry already has **Learned**, merge the text into it. Keep a copy of each file first and change nothing else in old entries.
 4. Say in one line what changed and how many files were updated.
 
-Anyone without the "Summaries" rule in CLAUDE.md follows the normal guide from the top.
+Anyone with the `## Quota Keeper` section but without the "Summaries" rule, or with **Learned** already, has nothing to do here: go on to Update 1.2. Anyone without the section follows the normal guide from the top.
+
+## Update 1.2 (December 2026) — for people who already installed it
+
+This is for anyone who already has the `## Quota Keeper` section in CLAUDE.md (after Update 1.1, if that was missing too). Say so in one line first, do only this and stop (don't redo the boxes unless the person asks):
+1. Ask Box 8's `Updates` question (question 6, with its Summary) and do the steps of the answer. Manual route: the steps copy and register `update_notice.py`. Plugin: the hook is already registered; only save the weekly reminder choice.
+2. Say in one line that Quota Keeper does not check for updates by itself and how to check (final box, item 8).
+3. If CLAUDE.md has no Box 7 rule (such as "Successor:") and no Box 7 decline under "Declined", the setup was done in Quick mode: say in one line what was left out (automatic successor, spare sessions, Remote Control, automatic approval on spares, token and screenless rounds) and that the person can ask "run Box 7 of the Quota Keeper guide". Don't run it unless they ask.
+4. At the end, record the applied version: `python <package folder>/scripts/update_notice.py --applied` (in the plugin, `sh "<plugin folder>/scripts/run.sh" update_notice.py --applied`). Without Python, skip it.
 
 ## Why it works
 
@@ -133,7 +142,7 @@ Use these short explanations when a word comes up. Don't read the whole list to 
 Tell the person this, briefly, before Box 1. Each question carries a summary of its risks; this is what holds for the whole bundle.
 
 - **What the bundle changes:** CLAUDE.md (a "Quota Keeper" section), `settings.json` (variables in `"env"`, hooks and, only in Box 7, permissions) and scripts, templates and one skill copied into the config folder. Nothing else, and only what the person accepts.
-- **Network:** no script in the bundle makes a network call. `copy_lock.py` only runs `ps` (Mac and Linux) and itself. `session_relay.py` runs the `claude` command (which, like all Claude use, sends the conversation to Anthropic) and, on Windows, `taskkill` only on the process it opened itself. `daily_report.py` only reads the local records and writes its own markers in `quota_keeper/`.
+- **Network:** no script in the bundle makes a network call (not even to check for updates: the person does that, see the final box). `copy_lock.py` only runs `ps` (Mac and Linux) and itself. `session_relay.py` runs the `claude` command (which, like all Claude use, sends the conversation to Anthropic) and, on Windows, `taskkill` only on the process it opened itself. `daily_report.py` only reads the local records and writes its own markers in `quota_keeper/`. `update_notice.py` only reads the package version and writes its own markers in `quota_keeper/`.
 - **Permissions:** a hook runs with the user's permissions, like any program of theirs. Nothing here bypasses Claude Code's approvals, except what each box marked "(sensitive)" says in plain words.
 - **If Python is missing or a hook errors:** Claude Code shows the error and goes on. A hook blocks an action only when it exits with code 2 (at session start, not even that: it only shows the error) or when it answers "deny" on purpose, with a message, as this bundle's brake and lock do. An error with any other code doesn't block. Python missing = the script-based parts don't work, nothing else breaks. (Check the hooks documentation in case the person's version changed this.)
 - **Can it cost more?** Some tactics can cost MORE in some uses: the 1-hour cache (writing costs 2 times), new sessions (they reread everything they load at the start) and spares (reserve sessions: one short turn when created, then archived). Each box says when.
@@ -143,9 +152,11 @@ Tell the person this, briefly, before Box 1. Each question carries a summary of 
 
 ## Recommended bundle (Quick mode)
 
-What Quick mode shows before installing, in three groups. Paths are in the config folder; "rule" is a line in CLAUDE.md. Everything applies from the next session. Each part's steps are those of its box, with the "(Recommended)" answer unless said otherwise here. Each row names the box and the question's header; the details, if the person asks, are in `en/DETAILS.md` (for example, "Box 2 · Agents").
+**Quick mode warning** (show it at the top of the screen, before the tables): Quick mode leaves out all of Group 3: automatic successor, spare sessions, Remote Control, automatic approval on spares, token and screenless rounds. None of it is installed or asked now. It can be added later by asking "run Box 7 of the Quota Keeper guide" or by running the setup again in Complete mode.
 
-**Group 1 — Adopt (installed with one OK).** Only rules, two file templates and `"env"` settings. Nothing approves, blocks or changes permissions.
+What Quick and Complete modes show before installing, in three groups. Paths are in the config folder; "rule" is a line in CLAUDE.md. Everything applies from the next session. Each part's steps are those of its box, with the "(Recommended)" answer unless said otherwise here. Each row names the box and the question's header; the details, if the person asks, are in `en/DETAILS.md` (for example, "Box 2 · Agents").
+
+**Group 1 — Adopt (installed with one OK).** Rules, two file templates, `"env"` settings and the update notice (a session-start script that only shows one line). Nothing approves, blocks or changes permissions.
 
 | Part (box) | What it installs | Risk | How to undo |
 |---|---|---|---|
@@ -158,6 +169,7 @@ What Quick mode shows before installing, in three groups. Paths are in the confi
 | 1-hour cache (2: `Long waits`), only if agents wait more than 5 minutes | `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` | Writing costs 2 times; without long waits, it costs more | Delete the line in `"env"` |
 | Handoff and summaries, session switch, one task per session (6: `Handoff`, `Switching`, `One task`) | Rules and the two templates in `templates/`; switch at ~250k (~100k with the 200k window) | New files in projects, without asking; a stale handoff sends the new session to the wrong spot | Delete the lines and templates; files already created stay |
 | Usage before and after a big task (8: `Before/after`), not with "API key" | Rule | Nothing relevant | Delete the line |
+| Update notice and weekly reminder (8: `Updates`), with Python | `hooks/update_notice.py` under `"SessionStart"` (matcher `startup`); weekly reminder on | One line at session start: once a week and when you install a version with rule changes | `update_notice.py --weekly off`; or remove the entry and delete the script |
 | Checking for less and end of turn (9: "Cheap proof", "Tests in parts", "Don't pay twice" and the three in `Turn end`) | Rules | A purely visual defect may slip by; the final message is a bit longer | Delete the lines |
 
 Left out of Quick mode, without going to "Declined", because they need the person's choice: "Two reviews, sensitive only" (Box 9) and "Experimental: Opus coordinates" (Box 5). They can ask for them later.
@@ -167,7 +179,7 @@ Options of the `Bundle` question:
 - **See box by box** — Nothing is installed now; I switch to one question box per tactic, with the risks of each.
 - **Cancel** — I stop here; only the Box 1 backup was made.
 
-**Group 2 — Try and watch (the person checks them in a single box).** Scripts that run by themselves (hooks) or change the conversation. None approves an action; the brake and the lock can only deny. Worth watching the first few days. Each has a test in its box (only with a yes).
+**Group 2 — Try and watch (in Quick mode, the person checks them in a single box; in Complete mode, all of it goes in).** Scripts that run by themselves (hooks) or change the conversation. None approves an action; the brake and the lock can only deny. Worth watching the first few days. Each has a test in its box (only with a yes).
 
 | Part (box) | What it installs | Risk | How to undo |
 |---|---|---|---|
@@ -186,7 +198,7 @@ How to ask (one call, `multiSelect: true` on both questions, each option with th
 - Without Python, drop every option except `Compact at 50%` (the `Hooks` question is not asked) and say so in one line.
 - Before the box, show each option's summary (You gain / You risk / If you skip it / Undo), taken from the table (item 3 of "How to run the setup" applies).
 
-**Group 3 — Advanced, not at the start (Quick mode neither installs nor asks).** All of it is Box 7. Say it exists and is turned on later, box by box (just ask "run Box 7 of the Quota Keeper guide"), ideally after a week or two with the rest. Whoever turns on the token or the screenless rounds should also turn on the `Daily report` (Group 2): it shows, once a day, hidden sessions and an account rising without explanation. Details of each part: `en/DETAILS.md`, Box 7.
+**Group 3 — Advanced, not at the start (Quick mode neither installs nor asks; Complete mode asks, one by one).** All of it is Box 7. In Quick mode, say it exists and is turned on later, box by box (just ask "run Box 7 of the Quota Keeper guide") or through Complete mode, ideally after a week or two with the rest. Whoever turns on the token or the screenless rounds should also turn on the `Daily report` (Group 2): it shows, once a day, hidden sessions and an account rising without explanation. Details of each part: `en/DETAILS.md`, Box 7.
 
 | Part (Box 7) | What it would install | Why it waits | How to undo, if turned on |
 |---|---|---|---|
@@ -223,12 +235,13 @@ Questions:
    - **I don't know** — That's fine: the guide stays general and says, in each box, what depends on the plan.
 
 4. **How should I install what you accept?** — header `Mode`
-   > **Summary** — **You gain:** Quick = few clicks; "checking" = you see the exact lines before each write. **You risk:** in Quick, one ok installs Group 1 (rules and settings without permissions). **If you skip it:** there is no "no": it only changes how I ask. **Undo:** as in "General risks and undoing everything".
-   - **Quick (Recommended)** — One screen with the recommended bundle, the risk of each part and how to undo it. One ok installs the basics (rules and settings without permissions); you check the hooks in a single box; the advanced part (sessions opened by themselves, automatic approval, token) is not installed now.
+   > **Summary** — **You gain:** Quick = few clicks; Complete = everything, including the advanced part; "checking" = you see the exact lines before each write. **You risk:** in Quick, one ok installs Group 1 (rules and settings without permissions) and the advanced part is left out; in Complete, if you accept in Box 7, Claude opens sessions and approves actions by itself. **If you skip it:** there is no "no": it only changes how I ask. **Undo:** as in "General risks and undoing everything".
+   - **Quick (Recommended)** — One screen, one ok: installs the basics (rules and settings without permissions); you check the hooks in a single box. Left out: automatic successor, spare sessions, Remote Control, automatic approval and screenless rounds. You can add them later.
+   - **Complete** — Installs the basics and all the hooks, then runs Box 7 one question at a time. If you accept, Claude opens and archives sessions by itself, creates spare sessions, approves actions on them and turns on Remote Control. More questions, takes longer.
    - **Box by box** — One question box per tactic, with the risks of each. I save what you accept without asking again.
    - **Box by box, checking** — Like the previous one and, before each write (settings.json, hook, rule), I show the exact lines and wait for your ok. Maximum control, more clicks.
 
-Don't put "(Recommended)" on any option in question 3: it is a fact about the person. Question 4 runs the setup: see "The three modes of the `Mode` question" at the start of the guide.
+Don't put "(Recommended)" on any option in question 3: it is a fact about the person. Question 4 runs the setup: see "The four modes of the `Mode` question" at the start of the guide.
 
 Steps:
 1. Make a backup of each file that exists, next to the original, with today's date (computer's clock) in the name: `<config folder>/settings.json` → `settings.json.before-quota-keeper-<YYYY-MM-DD>`, and the chosen CLAUDE.md → `CLAUDE.md.before-quota-keeper-<YYYY-MM-DD>`. Tell the person where they are.
@@ -247,7 +260,7 @@ Steps:
    If the "Quota Keeper" section (or "Token saving", its old name) already exists, update the existing one, never create another. The same goes for the settings and hooks in the next boxes: if they are already in `settings.json`, update them, never duplicate.
 3. Check that Python 3 is installed (`python --version` or `python3 --version`). The scripts in Boxes 5, 6, 7 and 8 need it. If it isn't, warn that those parts need Python (https://www.python.org/downloads/) and go on with the rest.
 4. Keep the answer to "Where used": Box 7 depends on it.
-5. Keep the answer to "Mode": it decides how Boxes 2 onward go (the three modes, at the start of the guide). With "Quick", after the steps of this box follow the Quick script (the "Recommended bundle (Quick mode)" tables, the `Bundle` question, the Group 2 box) instead of opening Box 2. With the other two, go box by box.
+5. Keep the answer to "Mode": it decides how Boxes 2 onward go (the four modes, at the start of the guide). With "Quick", after the steps of this box follow the Quick script (the warning and tables of "Recommended bundle (Quick mode)", the `Bundle` question, the Group 2 box) instead of opening Box 2. With "Complete", follow the Complete script. With the other two, go box by box.
 6. Keep the answer to "Plan": Boxes 7 and 8 depend on it. Never assume the plan, not even from what a tool shows. With "I don't know", speak in general terms ("if your plan has a weekly limit in %...") and let the person decide. If they want to find out, show what the usage screen says (in the app, the `get_usage` tool; in the terminal, `/usage`) and ask them to confirm; without confirmation, it stays "I don't know".
 
 **Declines, in all boxes:** every tactic answered "No" (or unchecked) becomes a line under "Declined", with its name, so that no session asks again.
@@ -517,7 +530,7 @@ Rule text (for the session switch, save one of the two versions):
 
 ## Box 7 — Automatic successor session (the most laborious)
 
-**What this does:** at the moment of switching sessions (Box 6), Claude itself opens the successor, which starts from the handoff and can open the next one the same way. Depending on the answers, it writes rules in `CLAUDE.md` and may write to `settings.json` allow rules and auto mode as the default, install a hook (a program Claude Code runs before an action) that approves actions on the "spares" (reserve sessions, stopped and archived), and store a token (access key) for screenless rounds. **The whole box is sensitive:** not in Quick mode (Group 3); whoever wants it runs this box later, box by box.
+**What this does:** at the moment of switching sessions (Box 6), Claude itself opens the successor, which starts from the handoff and can open the next one the same way. Depending on the answers, it writes rules in `CLAUDE.md` and may write to `settings.json` allow rules and auto mode as the default, install a hook (a program Claude Code runs before an action) that approves actions on the "spares" (reserve sessions, stopped and archived), and store a token (access key) for screenless rounds. **The whole box is sensitive:** not in Quick mode (Group 3); in Complete mode it is asked question by question; whoever used Quick mode runs it later, box by box.
 **Advanced:** only after a week or two with the other tactics. Why, risks and undo: `en/DETAILS.md`, "Box 7".
 
 **Screenless rounds (Path B and the Path A fallback):** the lock is to **warn the person in one line BEFORE opening any hidden session** and to launch with `--reason "<short reason>" --notified`; the script logs each round in `<config folder>/quota_keeper/relay_log.jsonl` (never the token).
@@ -638,7 +651,7 @@ Rule text (Path B):
 
 Plan (Box 1): with "API key", don't ask questions 2 and 3 (there is no weekly %) and don't put them under "Declined"; the spend watch (question 1) works the same, because it warns in tokens. With "Team or Enterprise" or "I don't know", ask both, but say they only work if the usage screen shows a weekly limit %; if, when reading it, there is no %, stop and tell the person.
 
-Questions (there are 5; the question box takes 4 per call: make 2 calls, questions 1 to 4 and then 5; skip the ones that don't apply):
+Questions (there are 6; the question box takes 4 per call: make 2 calls, questions 1 to 4 and then 5 and 6; skip the ones that don't apply):
 
 1. **Install the spend watch?** — header `Spend watch` (only with Python)
    > **Summary** — **You gain:** a warning before the conversation or an agent gets too expensive. **You risk:** it reads the local records only to count; it blocks and approves nothing; if it fails, it goes silent. **If you skip it:** no big-conversation warning; the session switch (Box 6) depends on Claude noticing by itself. **Undo:** delete `hooks/spend_watch.py` and its two lines under `"UserPromptSubmit"` and `"PostToolUse"`.
@@ -657,10 +670,15 @@ Questions (there are 5; the question box takes 4 per call: make 2 calls, questio
    > **Summary** — **You gain:** answers "where did my quota go?" with the sum by session and by model. **You risk:** it reads the local conversations only to count; nothing leaves the PC. **If you skip it:** Claude answers without the ready-made report, slower and less exact. **Undo:** delete `skills/usage-report/` and `tools/usage_report.py`.
    - **Yes** — I copy the skill to `<config folder>/skills/usage-report/`: when you ask "how much did I spend" or "where did my quota go", Claude runs a script that adds up spending by session and by model.
    - **No** — Nothing is installed.
-5. **Want a daily usage report?** — header `Daily report` (only with Python; own call, after the first 4)
+5. **Want a daily usage report?** — header `Daily report` (only with Python; second call, with 6)
    > **Summary** — **You gain:** once a day Claude asks whether you want yesterday's report (this PC's spending by session and model; screenless sessions opened without a warning or running for a long time; whether the account rose more than this PC explains). **You risk:** a one-line reminder at the start of each new session; the script writes 3 small files. **Limit:** it only sees this PC; a difference from the account is a hint, not proof. **If you skip it:** no warning about odd usage. **Undo:** remove the `daily_report.py` entry under `"SessionStart"` and delete the script and the `quota_keeper/` folder.
    - **Yes** — I copy the script and add a notice at session start; on your first message of the day Claude asks in a box "Want yesterday's usage report?" and runs it only if you accept.
    - **No** — Nothing is installed.
+6. **Remind you once a week to check for updates?** — header `Updates` (only with Python; second call, with 5)
+   > **Summary** — **You gain:** Quota Keeper does not check for updates by itself; once a week Claude reminds you, in one line at the end of a reply, and says how to check. When you install a version with rule changes, it asks whether to apply them now, in 7 days, or skip. **You risk:** one line a week; the script uses no network and only writes its own files in `quota_keeper/`. **If you skip it:** you have to remember to check for updates yourself. **Undo:** `update_notice.py --weekly off`; to remove it all, its `"SessionStart"` entry and the script.
+   - **Yes (Recommended)** — Weekly reminder, plus a notice when you install a version with rule changes.
+   - **Only the new-version notice** — No weekly reminder; Claude only asks when you install a version with rule changes.
+   - **No** — Nothing is installed; you check for and apply updates on your own.
 
 In question 5, put "(Recommended)" on **Yes** only if `Token` was "Yes, guide me" or the person uses screenless rounds (Box 7).
 
@@ -699,6 +717,17 @@ Steps:
       The hook sits under `"SessionStart"` with `matcher` `startup` (once per new session), never under `"UserPromptSubmit"`.
    3. Save the rule. Run `python <config folder>/tools/daily_report.py --test` (the last line must be `ALL OK`).
    4. Tell the person the report only sees this PC and applies from the next session (detail: Box 8 · Daily report). Useful commands: `daily_report.py --date YYYY-MM-DD` (another day), `--max-hours H` (long-session alert; default 8), `--record-account <%>` (records the account's weekly %).
+6. Question 6 "Yes" or "Only the new-version notice":
+   1. Copy `scripts/update_notice.py` to `<config folder>/hooks/update_notice.py`.
+   2. In `settings.json`, under `"hooks"`, add one more item under `"SessionStart"`, separate from the others (without deleting any):
+
+      ```json
+      "SessionStart": [
+        { "matcher": "startup", "hooks": [ { "type": "command", "command": "python \"<config folder>/hooks/update_notice.py\"", "timeout": 10 } ] }
+      ]
+      ```
+   3. Only on "Yes": run `python <config folder>/hooks/update_notice.py --weekly on` (the first reminder comes in 7 days).
+   4. Run `python <config folder>/hooks/update_notice.py --test` (the last line must be `ALL OK`) and `check_settings.py`. No CLAUDE.md rule is needed: the notice itself tells Claude what to do. To turn it all off without deleting anything, `"QUOTA_KEEPER_UPDATE_NOTICE": "0"` under `"env"`.
 
 Rule text:
 > - Spend watch: when a "SPEND WATCH" warning appears, tell the person in one line, with the number, and propose what to do (handoff, successor, cheaper agent).
@@ -767,8 +796,10 @@ No questions. Tell the person, in a few lines:
 1. What changed, by file (CLAUDE.md, settings.json, copied scripts), and where the backups are.
 2. What was declined (it stays under "Declined" and is not offered again).
 3. What only applies from the next session (settings and hooks).
-4. How to undo, one line for each thing installed: each rule (delete the line in CLAUDE.md); each setting (delete the key under `"env"` or `"permissions"` in `settings.json`); each hook (delete its entry under `"hooks"` and the copied file: `spend_watch.py` under `"UserPromptSubmit"` and `"PostToolUse"`, `agent_limit.py` under `"PreToolUse"`, `copy_lock.py` under `"PreToolUse"` and `"SubagentStop"`, `handoff_reminder.py` and `daily_report.py` under `"SessionStart"`, `spare_allow.py` under `"PreToolUse"` plus `spares.txt`); each script in `tools/` (for the daily report, also its CLAUDE.md rule and the `<config folder>/quota_keeper/` folder); the templates in `templates/`; the usage skill (delete the `skills/usage-report/` folder); and, if there is one, `<config folder>/relay_token.txt` (delete the file and, if a token was created, revoke it where it was created). To undo everything at once: restore the Box 1 backups and delete the copied files. Also say when each thing starts to apply (the next session, for settings, hooks and the skill).
+4. How to undo, one line for each thing installed: each rule (delete the line in CLAUDE.md); each setting (delete the key under `"env"` or `"permissions"` in `settings.json`); each hook (delete its entry under `"hooks"` and the copied file: `spend_watch.py` under `"UserPromptSubmit"` and `"PostToolUse"`, `agent_limit.py` under `"PreToolUse"`, `copy_lock.py` under `"PreToolUse"` and `"SubagentStop"`, `handoff_reminder.py`, `daily_report.py` and `update_notice.py` under `"SessionStart"`, `spare_allow.py` under `"PreToolUse"` plus `spares.txt`); each script in `tools/` (for the daily report, also its CLAUDE.md rule and the `<config folder>/quota_keeper/` folder; for the update notice, `quota_keeper/update_notice.json` and `quota_keeper/applied_version.txt`); the templates in `templates/`; the usage skill (delete the `skills/usage-report/` folder); and, if there is one, `<config folder>/relay_token.txt` (delete the file and, if a token was created, revoke it where it was created). To undo everything at once: restore the Box 1 backups and delete the copied files. Also say when each thing starts to apply (the next session, for settings, hooks and the skill).
 5. What was left half done (for example, the second mark of the plan measuring). If the brake test or the spend-watch test was left for later, tell the person to open a new session and say there: "repeat the brake (or spend watch) test from the Quota Keeper guide".
 6. If Box 10 saved the reminder, the date it will show up.
-7. If the mode was Quick: Group 3 (Box 7) was not installed. To turn it on later, ideally after a week or two, just ask "run Box 7 of the Quota Keeper guide".
-8. The credit: "Tactics by Jaber Felippe Neto (JN Softworks), text under CC BY 4.0, scripts under MIT." If the person is going to share the guide, they should send the whole folder, with the credit.
+7. If the mode was Quick, in one line: Group 3 was left out (automatic successor, spare sessions, Remote Control, automatic approval on spares, token and screenless rounds); to add it later, ideally after a week or two, ask "run Box 7 of the Quota Keeper guide" or run the setup again in Complete mode.
+8. Updates, in plain words: Quota Keeper does NOT check for updates by itself; check from time to time, with or without the weekly reminder. Plugin: `claude plugin marketplace update jns-quota-keeper` and then `claude plugin update jns-quota-keeper@jns-quota-keeper`. Manual route: download the new ZIP from https://github.com/JNSoftworks/jns-quota-keeper (or `git pull`) and say "Read `<path>/START_HERE.md` and follow it". If the new version has rule changes, Claude asks before changing anything.
+9. With Python, record the installed version (that is how the notice knows what is new): `python <package folder>/scripts/update_notice.py --applied` (in the plugin, the setup skill's `--applied`). Don't show the output to the person unless it fails.
+10. The credit: "Tactics by Jaber Felippe Neto (JN Softworks), text under CC BY 4.0, scripts under MIT." If the person is going to share the guide, they should send the whole folder, with the credit.

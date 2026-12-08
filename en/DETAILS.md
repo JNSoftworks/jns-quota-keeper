@@ -31,12 +31,12 @@ This box installs nothing: it keeps four answers that decide the rest. The chang
 - **Undo:** nothing to undo.
 
 ### Box 1 · Mode
-- **What it does inside:** it chooses how the other boxes run. **Quick:** one screen with the tables of Group 1 (adopt), Group 2 (try and watch) and Group 3 (advanced, not turned on now); one ok installs Group 1, one box checks the Group 2 hooks. **Box by box:** one box per tactic. **Checking:** like the previous one, but before each write Claude shows the exact lines and you say `Write` or `Don't write`.
-- **You gain:** Quick = fewer clicks; "checking" = you see what goes into each file.
-- **Risks:** in Quick, Group 1 goes in with one ok: only rules in `CLAUDE.md`, two file templates and `"env"` settings (nothing approves, blocks or changes permissions). What is sensitive (permissions, automatic approval, sessions opened by themselves, Remote Control, token) is neither installed nor asked in Quick: it stays in Box 7.
-- **If you skip it:** there is no "no". The mode only changes how I ask; the files written are the same for the same answers. Quick leaves all of Box 7 for later, on purpose.
+- **What it does inside:** it chooses how the other boxes run. **Quick:** one screen with the tables of Group 1 (adopt), Group 2 (try and watch) and Group 3 (advanced, not turned on now); one ok installs Group 1, one box checks the Group 2 hooks. **Complete:** the same tables; Group 1 and all of Group 2 go in without a tick box (except what doesn't apply and the daily report, asked later), and Box 7 is asked question by question, each sensitive part on its own, with its risk summary. **Box by box:** one box per tactic. **Checking:** like the previous one, but before each write Claude shows the exact lines and you say `Write` or `Don't write`.
+- **You gain:** Quick = fewer clicks; Complete = everything at once, including what the author uses most (automatic successor, spare sessions, Remote Control); "checking" = you see what goes into each file.
+- **Risks:** in Quick, Group 1 goes in with one ok: only rules in `CLAUDE.md`, two file templates and `"env"` settings (nothing approves, blocks or changes permissions). What is sensitive (permissions, automatic approval, sessions opened by themselves, Remote Control, token) is neither installed nor asked in Quick: it stays in Box 7. So Quick leaves out the automatic successor, spare sessions, Remote Control, automatic approval on spares, the token and screenless rounds; the warning at the top of the screen and the final summary say so. In Complete, if you accept in Box 7, Claude starts opening and archiving sessions by itself, creating spare sessions, approving actions on them and turning on Remote Control; it means more questions and takes longer.
+- **If you skip it:** there is no "no". The mode only changes how I ask; the files written are the same for the same answers. Quick leaves all of Box 7 for later, on purpose: the guide recommends turning it on after a week or two with the rest (ask "run Box 7 of the Quota Keeper guide" or run the setup again in Complete mode).
 - **Undo:** see "General risks and undoing everything" in the guide: put the backups back, or delete the `CLAUDE.md` section, the `settings.json` lines and the copied files.
-- **Skeptical reviewer's doubt:** "Doesn't Quick install too much without me seeing?" It shows the bundle first (tables with risk and how to undo) and installs only after your ok; you can choose "See box by box" or "Cancel".
+- **Skeptical reviewer's doubt:** "Doesn't Quick install too much without me seeing?" It shows the bundle first (tables with risk and how to undo) and installs only after your ok; you can choose "See box by box" or "Cancel". "Why is Quick recommended if it leaves out what helps most?" Because Box 7 opens sessions and approves actions by itself, and only pays off once the handoff already works; whoever already knows they want everything picks Complete.
 
 ## Box 2
 
@@ -466,7 +466,7 @@ Only if question 3 was "Yes, guide me". One step at a time, waiting for the pers
 
 ## Box 8
 
-True for all five questions: no script in this box uses the network; none blocks or approves a Claude Code action (the hooks only print a warning); all use only Python's standard library. If Python doesn't exist, the hook gives a command-not-found error, Claude Code shows it and carries on.
+True for all six questions: no script in this box uses the network; none blocks or approves a Claude Code action (the hooks only print a warning); all use only Python's standard library. If Python doesn't exist, the hook gives a command-not-found error, Claude Code shows it and carries on.
 
 ### Box 8 · Spend watch
 
@@ -546,6 +546,20 @@ The report shows: weighted tokens for the day on this PC (by model and the heavi
 **Undo:** remove the `daily_report.py` entry under `"SessionStart"` in `settings.json`; delete `tools/daily_report.py`, the CLAUDE.md rule and the `<config folder>/quota_keeper/` folder. Applies from the next session. `relay_log.jsonl` can be deleted at any time (it comes back with the next round).
 
 **Skeptical reviewer:** "does it spy on my activity?" It only counts your account's use on this PC, on your computer; nothing is sent. "Does it prove someone stole my token?" No: it is a hint; check the account dashboard and, if in doubt, revoke the token. "A Python hook on every session?" One start per new session, and it exits early if it already warned today.
+
+### Box 8 · Updates
+
+**What it does inside:** it copies `update_notice.py` to `hooks/` and registers it under `"SessionStart"` (matcher `startup`). In the plugin, the hook is already registered. It has two jobs. (1) New-version notice: it compares the installed version (the one in `plugin.json` in the plugin; the one written in the script in a manual copy) with the last one you applied (`quota_keeper/applied_version.txt`, written at the end of the setup with `--applied`). If the installed one is newer, it shows Claude one line asking it, after answering your first message, to ask: apply now, remind me in 7 days (`--later`) or skip this version (`--skip`). Applying means reading the guide's "Update X" sections, in order, and following them; nothing changes without your yes. At most once a day. Without `applied_version.txt`, if there is another sign of Quota Keeper (the setup marked as done, another file in `quota_keeper/` or the section in the config folder's CLAUDE.md), it counts as 1.0.0; if there is nothing, it stays silent (fresh install). (2) Weekly reminder, only if you turned it on (`--weekly on`): once every 7 days, one line asking Claude to remind you, at the end of its reply, to check for updates and how.
+
+**You gain:** you hear about new rules without reading the repository, and you remember to check for updates.
+
+**Risks:** one line a week at the end of a reply and, for each version with rule changes, one question. The script uses no network (Quota Keeper does NOT check for updates by itself: it only reminds you), reads only its own version, `settings.json` and its own files, and writes only `quota_keeper/update_notice.json` and `quota_keeper/applied_version.txt`. It stays silent in screenless rounds. On any error it shows nothing.
+
+**If you skip it:** you have to remember to check for updates yourself (plugin: `claude plugin marketplace update jns-quota-keeper` and then `claude plugin update jns-quota-keeper@jns-quota-keeper`; manual route: download the new ZIP or `git pull` and say "Read `<path>/START_HERE.md` and follow it").
+
+**Undo:** only the weekly reminder: `update_notice.py --weekly off`. Everything: remove the `update_notice.py` entry under `"SessionStart"`, delete the script and the two files above; in the plugin, set `"QUOTA_KEEPER_UPDATE_NOTICE": "0"` under `"env"`. Applies from the next session.
+
+**Skeptical reviewer:** "does it download anything?" No: it uses no network; you do the updating. "Does it change my rules by itself?" No: it only asks; applying means following the guide's section, with your yes.
 
 ## Box 9
 
