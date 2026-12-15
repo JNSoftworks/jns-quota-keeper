@@ -1,6 +1,6 @@
 {
   "name": "jns-quota-keeper",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Token-saving hooks and skills for Claude Code: spend warnings, agent-chain brake, handoff reminder, update notice, usage report.",
   "author": {
     "name": "Jaber Felippe Neto (JN Softworks)",

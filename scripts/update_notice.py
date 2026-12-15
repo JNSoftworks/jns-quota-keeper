@@ -29,7 +29,7 @@ import shutil
 import sys
 import tempfile
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 DAYS_LATER = 7
 DAYS_WEEKLY = 7
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")

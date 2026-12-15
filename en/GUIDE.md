@@ -2,7 +2,7 @@
 
 > **Note:** this guide is the manual route. If you installed Quota Keeper as a plugin, run `/jns-quota-keeper:setup` instead (see "Install as a plugin" in `README.md`).
 
-> **Made by Jaber Felippe Neto (JN Softworks).** License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and share it, as long as you keep the author's name and the license link. The scripts are under the MIT license, which also asks you to keep the credit. Version 1.2, December 2026.
+> **Made by Jaber Felippe Neto (JN Softworks).** License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and share it, as long as you keep the author's name and the license link. The scripts are under the MIT license, which also asks you to keep the credit. Version 1.3, December 2026.
 
 This file is for Claude. If you are the person: you don't need to read it. Claude will show one question box per tactic and will change only what you accept.
 
@@ -57,6 +57,7 @@ Combinations that only half work (if the person picks one, say in one line what 
 - Session switching without `Spend watch`: it depends on Claude noticing the conversation size; in the author's use, 14 of 36 switches went past the mark before the watch.
 - `Long waits` "Yes" without agents that wait more than 5 minutes: writing costs 2 times and nothing is gained.
 - "Experimental: Opus coordinates" without `Brake`: only the text rule keeps Sonnet from opening agents.
+- `Short agent` without `Spend watch`: the agent doesn't know the size of its own conversation; the rule stays text only and works poorly.
 - `Close old` "No": the previous session may reread its conversation at every turn of the new one, spending quota, until it is archived.
 - Spares without `Spare hook`: in auto mode, the switch through a spare may be blocked and fall back to "Notify and carry on".
 - `Scheduled` allowed with `Auto default` "Don't change": the task's successor stops at the first command, waiting for approval.
@@ -96,11 +97,29 @@ Anyone with the `## Quota Keeper` section but without the "Summaries" rule, or w
 
 ## Update 1.2 (December 2026) — for people who already installed it
 
-This is for anyone who already has the `## Quota Keeper` section in CLAUDE.md (after Update 1.1, if that was missing too). Say so in one line first, do only this and stop (don't redo the boxes unless the person asks):
+This is for anyone who already has the `## Quota Keeper` section in CLAUDE.md (after Update 1.1, if that was missing too). Say so in one line first, do only this and then go on to Update 1.3 (don't redo the boxes unless the person asks):
 1. Ask Box 8's `Updates` question (question 6, with its Summary) and do the steps of the answer. Manual route: the steps copy and register `update_notice.py`. Plugin: the hook is already registered; only save the weekly reminder choice.
 2. Say in one line that Quota Keeper does not check for updates by itself and how to check (final box, item 8).
 3. If CLAUDE.md has no Box 7 rule (such as "Successor:") and no Box 7 decline under "Declined", the setup was done in Quick mode: say in one line what was left out (automatic successor, spare sessions, Remote Control, automatic approval on spares, token and screenless rounds) and that the person can ask "run Box 7 of the Quota Keeper guide". Don't run it unless they ask.
-4. At the end, record the applied version: `python <package folder>/scripts/update_notice.py --applied` (in the plugin, `sh "<plugin folder>/scripts/run.sh" update_notice.py --applied`). Without Python, skip it.
+4. Go on to Update 1.3; it records the applied version at the end.
+
+## Update 1.3 (December 2026) — for people who already installed it
+
+This is for anyone who already has the `## Quota Keeper` section in CLAUDE.md (after Update 1.2, if that was missing too). What changes:
+- An agent is now measured by the size of its own conversation, not by its number of calls. Counting calls was wrong: in the author's use, most agents that went past 250k tokens had fewer than 100 calls (measured on the author's machine, Sep-Dec 2026; your results may differ).
+- The spend watch warns the agent at two sizes: at the first, "finish the item in progress and return"; at the second, "save the resume point and return now". At 250 calls there is only a reminder to check that the agent is not repeating the same step. The numbers come from the "Agent size" table (Box 5) and can be changed with the `QUOTA_KEEPER_AGENT_CONTEXT` variable, without editing the script.
+- The agent brake allows up to 10 children per agent (was 6). An agent opened by another agent still opens no agents.
+- "Opus coordinates" (still experimental) runs up to 3 Sonnet agents at once when the pieces touch different files; heavy builds stay with the coordinator.
+- Fix: with compaction at 50% (Box 2), the automatic summary happens at half of the window, for agents too, not near the end.
+
+Say so in one line first, do only this and stop (don't redo the boxes unless the person asks):
+1. Find the person's row in the "Agent size" table (Box 5): the window (rule "Context window") and Box 2, question 3 (the `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` key in `"env"` of `settings.json`: `50`, `25` or missing).
+2. In CLAUDE.md, replace the "Agent that edits or fixes: ..." rule with the first line of Box 5's rule text, with the numbers from the table. If there is a "(Experimental) ... an Opus agent coordinates ..." rule, replace it with the new one. If the person changed the old text on their own, show both versions and ask which one stays. A declined rule (under "Declined") is not saved.
+3. Spend watch installed (Box 8) and a table row other than 1 million at 50%: put `"QUOTA_KEEPER_AGENT_CONTEXT": "<numbers from the table>"` in `"env"` of `settings.json`, without deleting the rest, and check it with `check_settings.py`. If the person had chosen "Warn earlier" (the copied `spend_watch.py` has `AGENT_CALLS = [60, 100]` at the top), use the "Warn earlier" numbers from Box 8, step 2.
+4. Manual route: copy `scripts/spend_watch.py` and `scripts/agent_limit.py` again to `<config folder>/hooks/` (only the ones that were already there). First, note what the person had changed at the top of the old `spend_watch.py` (`POINT`, `CONTEXT_START`, `CONTEXT_STEP`) and put it back in the new copy. Plugin: the scripts already came with the update.
+5. Check: `python <folder>/agent_limit.py --test` and `python <folder>/spend_watch.py --test` (the `hooks/` folder, or `scripts/` in the package or the plugin); the last line of each must be `ALL OK`.
+6. Say in one line what changed and which numbers were kept.
+7. At the end, record the applied version: `python <package folder>/scripts/update_notice.py --applied` (in the plugin, `sh "<plugin folder>/scripts/run.sh" update_notice.py --applied`). Without Python, skip it.
 
 ## Why it works
 
@@ -111,7 +130,7 @@ At every step (each time Claude uses a tool and reads the result), it rereads th
 The author's numbers (September to November 2026, measured in the session records on the author's machine; your results may differ):
 - Rereading the conversation was 73% of the cost; storing the conversation to reread it later (the cache) was 19%; writing and thinking, 8%.
 - With the handoff and session-switch rules (Box 6), the main conversation fell from ~12.7 to ~3.2 points of the quota per day of use (75% less; a before-and-after comparison, not a controlled test).
-- Agents that went past 100 calls were 74% of the agents' cost (Box 5).
+- Agents that went past 100 calls were 74% of the agents' cost; 71% of that cost came from steps where the agent's conversation was above 200k tokens, which is why the limit is on conversation size (Box 5).
 - Agents waiting for a build or a test, with the default 5-minute cache, rewrote the whole conversation when they came back: ~26% of all the cost in 8 days, until the 1-hour cache was turned on (Box 2).
 
 The yardstick used to compare (it is not an official price):
@@ -285,10 +304,10 @@ Questions:
    - **No, leave as is** — Nothing changes: the 5-minute cache is enough for quick tasks.
 
 3. **When should the conversation be summarized automatically?** — header `Compaction` (only with the 1-million window)
-   > **Summary** — **You gain:** the conversation is summarized before every step gets expensive. **You risk:** the automatic summary loses detail; at 25%, more. **If you skip it:** the default stays, near the end of the space; steps cost more, nothing breaks. **Undo:** delete `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` in `"env"`.
-   - **At 50% (Recommended)** — Summarizes when the conversation reaches half of the space; loses some detail.
-   - **At 25%** — For long production in a single session. Summarizes more often and loses more detail.
-   - **Leave it** — Nothing changes: stays at the default, near the end of the space.
+   > **Summary** — **You gain:** the conversation is summarized before every step gets expensive. **You risk:** the automatic summary loses detail; at 25%, more. **If you skip it:** Claude Code's default stays, which changes with the version; steps cost more, nothing breaks. **Undo:** delete `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` in `"env"`.
+   - **At 50% (Recommended)** — Summarizes when the conversation reaches half of the space (~500k), in the main conversation and in agents; loses some detail.
+   - **At 25%** — For long production in a single session. Summarizes more often (~250k) and loses more detail.
+   - **Leave it** — Nothing changes: stays at Claude Code's default (in recent versions, ~370k in the 1-million window).
 
 4. **Make a rule: High effort, no agent-fleet mode?** — header `Effort`
    > **Summary** — **You gain:** Claude recommends High effort and avoids modes that open many agents at once. **You risk:** almost nothing: it is just one line of text; the effort selector stays with you. **If you skip it:** Claude may suggest more expensive effort or modes. **Undo:** delete the rule's line in `CLAUDE.md`.
@@ -390,18 +409,27 @@ Rule text:
 
 ## Box 5 — Agents
 
-**What this does:** limits how long each agent works, picks the model for each kind of work and, with two optional scripts, brakes chains of agents and protects a folder from two sessions at once. In the author's use, agents with 100 or more calls were 74% of the agents' cost (measured on the author's machine, Sep-Nov 2026; your results may differ).
+**What this does:** limits the size of each agent's conversation, picks the model for each kind of work and, with two optional scripts, brakes chains of agents and protects a folder from two sessions at once. In the author's use, agents with 100 or more calls were 74% of the agents' cost, and 71% of that cost came from steps where the agent's conversation was above 200k tokens; counting calls was wrong, because most agents that went past 250k had fewer than 100 calls (measured on the author's machine, Sep-Dec 2026; your results may differ).
+
+**Agent size.** The two warnings to the agent sit below the point where its conversation is compacted (summarized automatically), and that point depends on the window and on Box 2, question 3. Use the person's row for the `<250>` and `<400>` numbers in the rule and, if it is not the first row, for the variable in Box 8, step 2:
+
+| Window and compaction | Compacts near | Warnings (`<250>` / `<400>`) | `QUOTA_KEEPER_AGENT_CONTEXT` |
+|---|---|---|---|
+| 1 million, compaction at 50% | ~500k | 250k / 400k | not needed (the script's default) |
+| 1 million, compaction at 25% | ~250k | 120k / 200k | `"120000,200000"` |
+| 1 million, "Leave it" | before the end (~370k in recent versions) | 180k / 290k | `"180000,290000"` |
+| 200k (or unknown) | near the end | 120k / 170k | `"120000,170000"` |
 
 Questions (there are 5; the question box takes 4 per call: ask in 2 calls, 1 to 3 and then 4 and 5):
 
-1. **Short agents: stop at ~100 calls and hand over?** — header `Short agent`
-   > **Summary** — **You gain:** agents don't get expensive from rereading their own conversation. **You risk:** a task split across more agents. **If you skip it:** agents have no size limit; the ~50-minute wait rule and "Opus coordinates" lose their basis. **Undo:** delete the line from CLAUDE.md.
-   - **Yes, at ~100 (Recommended)** — The agent finishes the item, writes where it stopped in a file and returns the summary; if work is left, the main conversation opens another from that file.
+1. **Short agents: hand over when their conversation gets big?** — header `Short agent`
+   > **Summary** — **You gain:** agents don't get expensive from rereading their own conversation. **You risk:** a task split across more agents; without the spend watch (Box 8), the agent doesn't know its own size and the rule works poorly. **If you skip it:** agents have no size limit; the ~50-minute wait rule and "Opus coordinates" lose their basis. **Undo:** delete the line from CLAUDE.md.
+   - **Yes, by size (Recommended)** — With the agent's conversation at ~250k tokens (or the table's number), it finishes the item in progress, writes where it stopped in a file and returns; at ~400k, it saves and returns now. Whoever opened it continues from the file. The spend watch (Box 8) is what warns the agent.
    - **No** — Nothing changes; agents have no size limit.
 2. **Which model for each kind of work?** — header `Models`
    > **Summary** — **You gain:** mechanical work runs on a cheaper model. **You risk:** the cheap model errs more; "Opus coordinates" is a test, not a proven saving. **If you skip it:** you pick each agent's model by hand. **Undo:** delete the line from CLAUDE.md.
    - **By role (Recommended)** — Sonnet by default; Haiku for the mechanical; Opus only for delicate code (security, accounts, money, cryptography).
-   - **Experimental: Opus coordinates** — An Opus agent splits the work and reviews it; Sonnet agents, one at a time, do it. Being tested, no proven saving.
+   - **Experimental: Opus coordinates** — An Opus agent splits the work and reviews it; Sonnet agents do it, up to 3 at once when the pieces touch different files; heavy builds only by Opus. Being tested, no proven saving.
    - **Don't change** — Nothing changes; you pick each agent's model by hand.
 3. **Agents in batches and with short answers?** — header `Batching`
    > **Summary** — **You gain:** fewer agents and short answers the main conversation rereads less. **You risk:** the detail sits in a file, not in the answer. **If you skip it:** agents return long answers. **Undo:** delete the line from CLAUDE.md.
@@ -409,15 +437,17 @@ Questions (there are 5; the question box takes 4 per call: ask in 2 calls, 1 to 
    - **No** — Nothing changes; long answers, reread at every step.
 4. **Install the agent brake?** — header `Brake` (only with Python)
    > **Summary** — **You gain:** stops endless chains of agents opening agents. **You risk:** it may deny an agent you wanted (the message says why); it only DENIES, never approves. **If you skip it:** endless chains stay possible; "Opus coordinates" has only the text rule. **Undo:** delete the `agent_limit.py` entry under `"PreToolUse"` in `settings.json`.
-   - **Yes (Recommended)** — An agent opened by another agent opens no more agents, and each agent has at most 6 children.
+   - **Yes (Recommended)** — An agent opened by another agent opens no more agents, and each agent has at most 10 children.
    - **No** — Nothing changes; endless chains stay possible.
 5. **Install the copy lock?** — header `Copy lock` (only with Python)
    > **Summary** — **You gain:** two sessions don't write in the same folder at once. **You risk:** a stuck lock blocks the other session (goes away in 2 h, or with `release`); it only DENIES, never approves. **If you skip it:** two sessions can get in each other's way; the switch with an agent still running (Box 7) relies on a manual check. **Undo:** delete the `copy_lock.py` entries under `"PreToolUse"` and `"SubagentStop"`.
    - **Yes (Recommended)** — When an agent writes in a working copy (a folder with `.git`, `.p4config` or a `.uproject`), another session can't write there or launch an agent on it until those agents finish. Reading, and editing `.md` and `.txt` notes, always pass.
    - **No** — Nothing changes; two sessions can touch the same folder at the same time.
 
+In question 1, put "(Recommended)" on **Yes** only if there is Python: the spend watch in Box 8 is what warns the agent about its size; without it, say in one line that the rule stays text only.
+
 Steps:
-1. Questions 1 to 3: save the accepted rules. For question 2, save the "By role" rule or the "Experimental" one (not both). The "[Only with 1-hour cache]" line goes in only if Box 2, question 2, was "Yes, 1-hour cache".
+1. Questions 1 to 3: save the accepted rules. In the rule for question 1, replace `<250>` and `<400>` with the numbers from the person's row in the "Agent size" table. For question 2, save the "By role" rule or the "Experimental" one (not both). The "[Only with 1-hour cache]" line goes in only if Box 2, question 2, was "Yes, 1-hour cache".
 2. "Experimental": create `~/Documents/opus_sonnet_pilot.md` (not in the config folder, which is protected) with a table (date, task, passed first time?, what Opus had to redo). It works best with the brake (question 4).
 3. Question 4 "Yes":
    1. Copy `scripts/agent_limit.py` to `<config folder>/hooks/agent_limit.py`.
@@ -435,7 +465,7 @@ Steps:
       ```
 
       (The `matcher` has both names because old versions of Claude Code called the tool `Task`.)
-   3. Check. Some versions only read the hooks when the session opens: try in this session; if the block doesn't come, ask the person to open a new session in the same folder (in the terminal, quit and run `claude` again) and paste the request below into it, or leave the test for the final box. Three agents: the conversation opens A; A opens B; B tries to open C and must be blocked. Make the request: *"Brake test. Open a Haiku agent, A, and ask it: 'open an agent B and ask B: open an agent C that answers hi; if B is blocked, return the blocking message. Then return to me the message that B received.' Return what A answered."* The expected result is the message "Agent limit: ...". If agent A or B says it doesn't have the tool to open agents, the brake isn't needed in this version: tell the person and go on.
+   3. Check. Some versions only read the hooks when the session opens: try in this session; if the block doesn't come, ask the person to open a new session in the same folder (in the terminal, quit and run `claude` again) and paste the request below into it, or leave the test for the final box. Three agents: the conversation opens A; A opens B; B tries to open C and must be blocked. Make the request: *"Brake test. Open a Haiku agent, A, and ask it: 'open an agent B and ask B: open an agent C that answers hi; if B is blocked, return the blocking message. Then return to me the message that B received.' Return what A answered."* The expected result is the message "Agent limit: ...". If agent A or B says it doesn't have the tool to open agents, the brake isn't needed in this version: tell the person and go on. To check the children limit without opening agents: `python <config folder>/hooks/agent_limit.py --test` (simulated cases); the last line must be `ALL OK`.
 4. Question 5 "Yes":
    1. Copy `scripts/copy_lock.py` to `<config folder>/hooks/copy_lock.py`.
    2. In `settings.json`, inside `"hooks"`, add to `"PreToolUse"` and to `"SubagentStop"` (create the lists that don't exist; don't delete what is already there, such as the brake's entry):
@@ -462,10 +492,10 @@ Steps:
    4. Check: `python <config folder>/hooks/copy_lock.py test` (17 simulated cases, without touching real locks); the last line must be `ALL OK`. Then check `settings.json` with `check_settings.py`.
 
 Rule text:
-> - Agent that edits or fixes: its request says "when you reach ~100 calls, finish the item, write the resume point in <file> and return the summary". If work is left, the main conversation opens another agent from that file. A big task is born already split into agents of ~100 calls.
+> - An agent is measured by the size of its conversation, not by calls. Agent that edits or fixes: its request says "with your conversation at ~<250>k tokens (the spend watch warns you), finish the item in progress, without stopping in the middle, write the resume point in <file> and return the summary; at ~<400>k, write the resume point saying where you stopped and return now". If work is left, whoever opened it continues from that file. A big task is born already split into pieces of one testable item each.
 > - **[Only with 1-hour cache]** An agent doesn't stay more than ~50 minutes in a single wait; a longer wait = write the resume point and return.
 > - Models by role: Sonnet by default; Haiku for the mechanical (finding a file, filtering a log, counting); Opus only for an agent that edits delicate code (security, accounts, money, cryptography).
-> - (Experimental) New code or a fix outside security, accounts and cryptography: an Opus agent coordinates. It writes the request for each piece, opens Sonnet agents one at a time (~80 calls each; Sonnet opens no agents), runs the tests by script, reviews only what changed, fixes what is bad and returns a few lines. A piece that fails twice, Opus does itself. Note each case in `~/Documents/opus_sonnet_pilot.md`; after ~6 cases, ask the person whether it becomes the default.
+> - (Experimental) New code or a fix outside security, accounts and cryptography: an Opus agent coordinates. It writes to a file (e.g. `<project>/_coord/`) the pack for each piece (files and lines, build and test commands, pitfalls), which the Sonnet reads first. Pieces with no file in common go to Sonnet agents in parallel, up to 3, in the same message, each one owning only its list of files; a piece that depends on another waits in line. With more than one Sonnet running, heavy builds or runs only by the coordinator, which reviews what changed, builds everything at once and sends each error back to its owner; quick tests, each Sonnet runs its own. A small piece the coordinator already understands, it does itself. Sonnet opens no agents; one coordinator per working copy; a piece that fails twice, Opus does itself. Note each case in `~/Documents/opus_sonnet_pilot.md`; after ~6 cases, ask the person whether it becomes the default.
 > - Agents: one per task, not one per tiny piece; several at the same time go out in the SAME message; each one writes the detail in a file and returns 5 to 10 lines.
 
 ---
@@ -654,9 +684,9 @@ Plan (Box 1): with "API key", don't ask questions 2 and 3 (there is no weekly %)
 Questions (there are 6; the question box takes 4 per call: make 2 calls, questions 1 to 4 and then 5 and 6; skip the ones that don't apply):
 
 1. **Install the spend watch?** — header `Spend watch` (only with Python)
-   > **Summary** — **You gain:** a warning before the conversation or an agent gets too expensive. **You risk:** it reads the local records only to count; it blocks and approves nothing; if it fails, it goes silent. **If you skip it:** no big-conversation warning; the session switch (Box 6) depends on Claude noticing by itself. **Undo:** delete `hooks/spend_watch.py` and its two lines under `"UserPromptSubmit"` and `"PostToolUse"`.
-   - **Yes, author's limits (Recommended)** — Warns with the conversation at 200k tokens (and every 100k more), at 40, 80 and 150 prompts, and when an agent reaches 100 and 150 calls.
-   - **Yes, warn earlier** — Conversation at 150k; agent at 60 and 100 calls. More warnings, in return for switching sessions sooner.
+   > **Summary** — **You gain:** a warning before the conversation or an agent gets too expensive. **You risk:** it reads the local records only to count; it blocks and approves nothing; if it fails, it goes silent. **If you skip it:** no big-conversation warning; the session switch (Box 6) depends on Claude noticing by itself, and `Short agent` (Box 5) stays text only. **Undo:** delete `hooks/spend_watch.py` and its two lines under `"UserPromptSubmit"` and `"PostToolUse"`.
+   - **Yes, author's limits (Recommended)** — Warns with the conversation at 200k tokens (and every 100k more), at 40, 80 and 150 prompts, and when an agent's conversation reaches 250k and 400k (or the numbers in the "Agent size" table, Box 5); at 250 calls of an agent, only a reminder against loops.
+   - **Yes, warn earlier** — Conversation at 150k; agent at 150k and 250k. More warnings, in return for switching sessions sooner.
    - **No** — Nothing is installed; no big-conversation warning.
 2. **Check usage before and after a big task?** — header `Before/after` (not with "API key")
    > **Summary** — **You gain:** you see how much of the quota a big task cost. **You risk:** a text rule and one more line in the final message. **If you skip it:** you check usage on screen whenever you like. **Undo:** delete the line from CLAUDE.md.
@@ -685,7 +715,7 @@ In question 5, put "(Recommended)" on **Yes** only if `Token` was "Yes, guide me
 Steps:
 1. Question 1 "Yes":
    1. Copy `scripts/spend_watch.py` to `<config folder>/hooks/spend_watch.py`.
-   2. "Warn earlier": at the top of the script, change to `CONTEXT_START = 150_000` and `AGENT_CALLS = [60, 100]`. If the person's context window is 200k tokens (rule "Context window", at the start of the guide; if unknown, 200k applies), use `CONTEXT_START = 100_000` and `CONTEXT_STEP = 50_000` with either option.
+   2. Agent size: if the person's row in the "Agent size" table (Box 5) is not 1 million at 50%, put `"QUOTA_KEEPER_AGENT_CONTEXT": "<numbers from the table>"` in `settings.json`, under `"env"` (it also works in the plugin, where the script must not be edited, because an update overwrites it). "Warn earlier": at the top of the script, change to `CONTEXT_START = 150_000`; in the 1 million at 50% row, put `"QUOTA_KEEPER_AGENT_CONTEXT": "150000,250000"` (in the other rows, the table's numbers are already lower). If the person's context window is 200k tokens (rule "Context window", at the start of the guide; if unknown, 200k applies), use `CONTEXT_START = 100_000` and `CONTEXT_STEP = 50_000` with either option.
    3. In `settings.json`, inside `"hooks"`, add the same command in two events (without deleting what is already in them):
 
       ```json
@@ -697,7 +727,7 @@ Steps:
       ]
       ```
    4. Save the rule.
-   5. Check: open a Haiku agent with the request *"SPEND-WATCH-TEST. List 6 files in this folder, one per tool call, and return any 'SPEND WATCH' warning that appears."* (that mark makes the watch use test limits: 3 and 5 calls). If the warning doesn't come, the person opens a new session in the same folder (in the terminal, quit and run `claude` again) and you repeat the request there, or leave the test for the final box.
+   5. Check: open a Haiku agent with the request *"SPEND-WATCH-TEST. List 6 files in this folder, one per tool call, and return any 'SPEND WATCH' warning that appears."* (that mark makes the watch use test limits: the first warning at the 3rd call, the loop reminder at the 4th and the second warning at the 5th). Without opening an agent, `python <config folder>/hooks/spend_watch.py --test` simulates the warnings; the last line must be `ALL OK`. If the warning doesn't come, the person opens a new session in the same folder (in the terminal, quit and run `claude` again) and you repeat the request there, or leave the test for the final box.
 2. Question 2 "Yes": save the rule. To read the usage %: in the app, the `get_usage` tool (look for it with ToolSearch); without it, ask the person for the number (the usage screen of the app or of claude.ai, or `/usage` in the terminal).
 3. Question 3 "Yes":
    1. Copy `scripts/measure_point.py` to `<config folder>/tools/measure_point.py`.

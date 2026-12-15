@@ -8,15 +8,20 @@ Level 2 opens nobody, and each agent opens at most MAX_CHILDREN agents.
 
 It reads the sub-agents' *.meta.json files, which are internal to Claude Code and may change;
 if they do, it stops braking but never blocks anything by mistake.
+
+Usage: python agent_limit.py [--test]   (with no argument it reads the hook data from stdin)
 """
 
 import glob
 import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 
 MAX_LEVEL = 2
-MAX_CHILDREN = 6
+MAX_CHILDREN = 10
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
 
 
@@ -70,7 +75,8 @@ def main():
                       "(brake against endless chains). Do the work yourself or return what is left to your coordinator.")
         elif children >= MAX_CHILDREN:
             reason = (f"Agent limit: you have already opened {children} agents (maximum {MAX_CHILDREN}). "
-                      "Finish with what you have and return the summary.")
+                      "Finish with what you have and return the summary; to continue a piece, send a message "
+                      "(SendMessage) to an agent that already returned.")
     except Exception:
         return
     if reason:
@@ -78,5 +84,61 @@ def main():
                                                  "permissionDecisionReason": reason}}))
 
 
+def selftest():
+    # Runs a copy of this script in a temporary folder, as the hook does: fake hook data on stdin.
+    root = tempfile.mkdtemp(prefix="agent_limit_test_")
+    ok = True
+
+    def check(name, cond):
+        nonlocal ok
+        ok = ok and cond
+        print(f"{'ok  ' if cond else 'FAIL'} {name}")
+
+    try:
+        os.makedirs(os.path.join(root, "hooks"))
+        script = os.path.join(root, "hooks", "agent_limit.py")
+        shutil.copy(os.path.abspath(__file__), script)
+        transcript = os.path.join(root, "projects", "session.jsonl")
+        subagents = os.path.join(root, "projects", "session", "subagents")
+        os.makedirs(subagents)
+        open(transcript, "w").close()
+
+        def meta(agent, depth, parent=""):
+            with open(os.path.join(subagents, f"agent-{agent}.meta.json"), "w", encoding="utf-8") as fh:
+                json.dump({"spawnDepth": depth, "parentAgentId": parent}, fh)
+
+        def run(stdin):
+            env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
+            env["CLAUDE_CONFIG_DIR"] = os.path.join(root, "config")
+            res = subprocess.run([sys.executable, script], input=stdin, capture_output=True, env=env, timeout=60)
+            if res.returncode or not res.stdout.strip():
+                return ""
+            return json.loads(res.stdout)["hookSpecificOutput"]["permissionDecisionReason"]
+
+        def ask(agent):
+            data = {"hook_event_name": "PreToolUse", "tool_name": "Agent", "transcript_path": transcript}
+            if agent:
+                data["agent_id"] = agent
+            return run(json.dumps(data).encode())
+
+        meta("coord", 1)
+        check("main conversation: allowed", ask("") == "")
+        check("level 1 with no children: allowed", ask("coord") == "")
+        for i in range(MAX_CHILDREN - 1):
+            meta(f"kid{i}", 2, "coord")
+        check(f"level 1 with {MAX_CHILDREN - 1} children: allowed", ask("coord") == "")
+        meta(f"kid{MAX_CHILDREN - 1}", 2, "coord")
+        said = ask("coord")
+        check(f"level 1 with {MAX_CHILDREN} children: denied", f"maximum {MAX_CHILDREN}" in said and "SendMessage" in said)
+        check("level 2 agent: denied", "level 2" in ask("kid0"))
+        check("broken input: allowed", run(b"not json") == "")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    print("ALL OK" if ok else "FAILED")
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--test"]:
+        sys.exit(selftest())
     main()

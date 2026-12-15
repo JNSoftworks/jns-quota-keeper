@@ -7,22 +7,33 @@ Install it on UserPromptSubmit and PostToolUse. It reads the session transcript 
 sub-agents' transcripts), keeps a small state file per session next to this script, and
 injects a one-line warning into Claude's context the first time each limit is crossed.
 
+Agents are measured by the size of their own conversation, not by their number of calls. At the first
+AGENT_CONTEXT size the agent is told to finish the item in progress, save its resume point and return; at the
+second, to save and return now. At AGENT_LOOP_CALLS calls it only gets a reminder to check it is not looping.
+
 Env QUOTA_KEEPER_POINT overrides POINT (weighted tokens per 1%).
+Env QUOTA_KEEPER_AGENT_CONTEXT overrides AGENT_CONTEXT: two numbers, e.g. "120000,170000" for a 200k window.
 
 The transcript format is internal to Claude Code and may change; on any error it stays silent.
+
+Usage: python spend_watch.py [--test]   (with no argument it reads the hook data from stdin)
 """
 
 import glob
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 
 PROMPTS = [40, 80, 150]
 CONTEXT_START = 200_000
 CONTEXT_STEP = 100_000
-AGENT_CALLS = [100, 150]
-AGENT_CONTEXT = 250_000
+# Sized for the 1-million window compacting at 50% (~500k). Other windows: see the guide, Box 5.
+AGENT_CONTEXT = [250_000, 400_000]
+AGENT_LOOP_CALLS = 250
 
 # Weighted tokens that make up 1% of the weekly limit on your plan (measure it with
 # measure_point.py). While it is None, there are no warnings in % of the plan.
@@ -38,6 +49,17 @@ AGENTS_OPUS_SHARE = 0.7
 TEST_MARK = b"SPEND-WATCH-TEST"
 REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+
+
+def agent_context():
+    # QUOTA_KEEPER_AGENT_CONTEXT = "first,second" (tokens); anything else keeps AGENT_CONTEXT.
+    try:
+        nums = sorted(int(float(x)) for x in (os.environ.get("QUOTA_KEEPER_AGENT_CONTEXT") or "").split(",") if x.strip())
+        if len(nums) == 2 and nums[0] > 0:
+            return nums
+    except ValueError:
+        pass
+    return AGENT_CONTEXT
 
 
 def plugin_mode():
@@ -184,24 +206,27 @@ def agent_warnings(data, transcript):
     if "test" not in state:
         with open(path, "rb") as fh:
             state["test"] = TEST_MARK in fh.read(4000)
-    limits = [3, 5] if state["test"] else AGENT_CALLS
     read_new(path, state, False)
     done = state.setdefault("warned", [])
     n = state.get("calls", 0)
     ctx = state.get("context", 0)
+    # Test mark: the two size warnings come at 3 and 5 calls and the loop reminder at 4.
+    measure, limits, loop = (n, [3, 5], 4) if state["test"] else (ctx, agent_context(), AGENT_LOOP_CALLS)
     out = []
-    for lim in limits:
-        if n >= lim and f"n{lim}" not in done:
-            done.append(f"n{lim}")
-            if lim == limits[0]:
-                out.append(f"you have made {n} calls (your conversation is ~{ctx // 1000}k tokens and every step re-reads it). "
-                           "Finish the item in progress, save the resume point where your brief says, and return the summary; "
-                           "the coordinator opens another agent for the rest")
+    for i, lim in enumerate(limits):
+        if measure >= lim and f"k{lim}" not in done:
+            done.append(f"k{lim}")
+            if i == 0:
+                out.append(f"your conversation is at ~{ctx // 1000}k tokens ({n} calls) and every step re-reads it. "
+                           "Finish the item in progress (don't stop in the middle), save the resume point where your brief "
+                           "says and return the summary with 'context warning: yes'; whoever opened you continues the rest")
             else:
-                out.append(f"{n} calls: stop now, save the resume point and return the summary with what is left")
-    if ctx >= AGENT_CONTEXT and "ctx" not in done:
-        done.append("ctx")
-        out.append(f"your conversation is at ~{ctx // 1000}k tokens; wrap up soon with a resume point and a summary")
+                out.append(f"your conversation is past ~{ctx // 1000}k tokens: close the step in progress, save the resume "
+                           "point (saying where you stopped in the item) and return the summary now")
+    if n >= loop and "loop" not in done:
+        done.append("loop")
+        out.append(f"{n} calls: this is not an order to stop; check that you are not repeating the same step "
+                   "(a wait in a loop, the same error). If you are, change the plan or return")
     save(state_file, state)
     return out
 
@@ -254,5 +279,75 @@ def main():
                                                  "additionalContext": "SPEND WATCH: " + " | ".join(said) + tail}}))
 
 
+def selftest():
+    # Runs a copy of this script in a temporary folder, as the hook does: fake hook data on stdin.
+    root = tempfile.mkdtemp(prefix="spend_watch_test_")
+    ok = True
+
+    def check(name, cond):
+        nonlocal ok
+        ok = ok and cond
+        print(f"{'ok  ' if cond else 'FAIL'} {name}")
+
+    try:
+        os.makedirs(os.path.join(root, "hooks"))
+        script = os.path.join(root, "hooks", "spend_watch.py")
+        shutil.copy(os.path.abspath(__file__), script)
+        transcript = os.path.join(root, "projects", "session.jsonl")
+        subagents = os.path.join(root, "projects", "session", "subagents")
+        os.makedirs(subagents)
+        open(transcript, "w").close()
+        count = [0]
+
+        def add(agent, sizes, first=""):
+            with open(os.path.join(subagents, f"agent-{agent}.jsonl"), "a", encoding="utf-8") as fh:
+                if first:
+                    fh.write(json.dumps({"type": "user", "message": {"content": first}}, separators=(",", ":")) + "\n")
+                for size in sizes:
+                    count[0] += 1
+                    fh.write(json.dumps({"type": "assistant", "message": {"id": f"m{count[0]}", "model": "test-model",
+                                         "usage": {"input_tokens": size, "output_tokens": 1}}}, separators=(",", ":")) + "\n")
+
+        def run(agent, sizes, env_value=None, first="", event="PostToolUse"):
+            if agent:
+                add(agent, sizes, first)
+            env = {k: v for k, v in os.environ.items()
+                   if k not in ("CLAUDE_PLUGIN_ROOT", "QUOTA_KEEPER_AGENT_CONTEXT", "QUOTA_KEEPER_POINT")}
+            env["CLAUDE_CONFIG_DIR"] = os.path.join(root, "config")
+            if env_value is not None:
+                env["QUOTA_KEEPER_AGENT_CONTEXT"] = env_value
+            data = {"hook_event_name": event, "session_id": "session", "transcript_path": transcript}
+            if agent:
+                data["agent_id"] = agent
+            res = subprocess.run([sys.executable, script], input=json.dumps(data).encode(), capture_output=True,
+                                 env=env, timeout=60)
+            if res.returncode or not res.stdout.strip():
+                return ""
+            return json.loads(res.stdout)["hookSpecificOutput"]["additionalContext"]
+
+        check("agent at 100k: no warning", run("a1", [100_000]) == "")
+        said = run("a1", [260_000])
+        check("agent at 260k: finish the item and return", "Finish the item" in said and "summary now" not in said)
+        check("same level again: no repeat", run("a1", [270_000]) == "")
+        check("agent at 410k: return now", "summary now" in run("a1", [410_000]))
+        check("variable 120000,170000: warns at 130k", "Finish the item" in run("b1", [130_000], "120000,170000"))
+        check("variable 120000,170000: return now at 180k", "summary now" in run("b1", [180_000], "120000,170000"))
+        check("bad variable keeps the default (no warning at 130k)", run("c1", [130_000], "abc") == "")
+        check("249 calls: no loop reminder", run("d1", [10_000] * 249) == "")
+        said = run("d1", [10_000])
+        check("250 calls: loop reminder only", "not an order to stop" in said and "Finish the item" not in said)
+        check("test mark, 2 calls: nothing", run("t1", [1_000] * 2, first="SPEND-WATCH-TEST list files") == "")
+        check("test mark, 3 calls: first warning", "Finish the item" in run("t1", [1_000]))
+        check("test mark, 4 calls: loop reminder", "not an order to stop" in run("t1", [1_000]))
+        check("test mark, 5 calls: return now", "summary now" in run("t1", [1_000]))
+        check("main conversation, small: silent", run("", [], event="UserPromptSubmit") == "")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    print("ALL OK" if ok else "FAILED")
+    return 0 if ok else 1
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--test"]:
+        sys.exit(selftest())
     main()

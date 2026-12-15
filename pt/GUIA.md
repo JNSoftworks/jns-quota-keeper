@@ -2,7 +2,7 @@
 
 > **Nota:** este guia é o caminho manual. Se você instalou o Quota Keeper como plugin, rode `/jns-quota-keeper:setup` em vez dele (veja "Instalar como plugin" no `README.md`).
 
-> **Feito por Jaber Felippe Neto (JN Softworks).** Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode copiar, adaptar e repassar, desde que mantenha o nome do autor e o link da licença. Os scripts estão sob a licença MIT, que também pede para manter o crédito. Versão 1.2, dezembro de 2026.
+> **Feito por Jaber Felippe Neto (JN Softworks).** Licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): pode copiar, adaptar e repassar, desde que mantenha o nome do autor e o link da licença. Os scripts estão sob a licença MIT, que também pede para manter o crédito. Versão 1.3, dezembro de 2026.
 
 Este arquivo é para o Claude. Se você é a pessoa: não precisa ler. O Claude vai mostrar uma caixa de perguntas por tática e só muda o que você aceitar.
 
@@ -57,6 +57,7 @@ Combinações que funcionam pela metade (se a pessoa escolher uma, diga em uma l
 - Troca de sessão sem `Vigia`: depende de o Claude notar o tamanho da conversa; no uso do autor, 14 de 36 trocas passaram do ponto antes do vigia.
 - `Espera longa` "Sim" sem agentes que esperam mais de 5 minutos: gravar custa 2 vezes e nada se ganha.
 - "Experimental: Opus coordena" sem `Freio`: só a regra de texto impede o Sonnet de abrir agentes.
+- `Agente curto` sem `Vigia`: o agente não sabe o tamanho da própria conversa; a regra fica só no texto e funciona mal.
 - `Fechar mãe` "Não": a sessão anterior pode reler a conversa a cada turno da nova, gastando cota, até ser arquivada.
 - Estepes sem `Hook estepe`: no modo automático, a troca por estepe pode ser barrada e cair no "Avisar e seguir".
 - `Agendada` liberada com `Auto padrão` "Não mudar": a sucessora da tarefa para no primeiro comando, esperando aprovação.
@@ -96,11 +97,29 @@ Quem tem a seção `## Quota Keeper` sem a regra "Resumos", ou já com **Aprendi
 
 ## Atualização 1.2 (dezembro de 2026) — para quem já instalou
 
-Vale para quem já tem a seção `## Quota Keeper` no CLAUDE.md (depois da Atualização 1.1, se ela também faltava). Avise em uma linha antes, faça só isto e pare (não refaça as caixas, a não ser que a pessoa peça):
+Vale para quem já tem a seção `## Quota Keeper` no CLAUDE.md (depois da Atualização 1.1, se ela também faltava). Avise em uma linha antes, faça só isto e depois siga para a Atualização 1.3 (não refaça as caixas, a não ser que a pessoa peça):
 1. Faça a pergunta `Atualização` da Caixa 8 (pergunta 6, com o Resumo) e os passos da resposta. Caminho manual: os passos copiam e registram o `update_notice.py`. Plugin: o hook já vem registrado; só grave a escolha do lembrete semanal.
 2. Diga em uma linha que o Quota Keeper não procura atualização sozinho e como procurar (Caixa final, item 8).
 3. Se o CLAUDE.md não tem nenhuma regra da Caixa 7 (como "Sucessora:") nem recusa dela em "Recusadas", a instalação foi no modo Rápido: diga em uma linha o que ficou de fora (sucessora automática, estepes, Remote Control, aprovação automática nos estepes, token e rodadas sem tela) e que a pessoa pode pedir "rode a Caixa 7 do guia do Quota Keeper". Não rode sem ela pedir.
-4. No fim, grave a versão aplicada: `python <pasta do pacote>/scripts/update_notice.py --applied` (no plugin, `sh "<pasta do plugin>/scripts/run.sh" update_notice.py --applied`). Sem Python, pule.
+4. Siga para a Atualização 1.3; ela grava a versão aplicada no fim.
+
+## Atualização 1.3 (dezembro de 2026) — para quem já instalou
+
+Vale para quem já tem a seção `## Quota Keeper` no CLAUDE.md (depois da Atualização 1.2, se ela também faltava). O que muda:
+- O agente passa a ser medido pelo tamanho da própria conversa, não pelo número de chamadas. Contar chamadas errava: no uso do autor, a maioria dos agentes que passou de 250 mil tokens tinha menos de 100 chamadas (medido no PC do autor, set-dez/2026; pode variar no seu uso).
+- O vigia avisa o agente em dois tamanhos: no primeiro, "termine o item em que está e devolva"; no segundo, "grave o ponto de retomada e devolva já". Em 250 chamadas vem só um lembrete para conferir se o agente não está repetindo o mesmo passo. Os números vêm da tabela "Tamanho do agente" (Caixa 5) e podem ser trocados pela variável `QUOTA_KEEPER_AGENT_CONTEXT`, sem editar o script.
+- O freio de agentes deixa até 10 filhos por agente (antes, 6). Agente aberto por outro agente continua sem abrir agentes.
+- O "Opus coordena" (ainda experimental) roda até 3 Sonnet ao mesmo tempo quando os pedaços mexem em arquivos diferentes; compilação pesada fica só com o coordenador.
+- Correção: com a compactação em 50% (Caixa 2), o resumo automático acontece na metade da janela, também nos agentes, e não perto do fim.
+
+Avise em uma linha antes, faça só isto e pare (não refaça as caixas, a não ser que a pessoa peça):
+1. Ache a linha da pessoa na tabela "Tamanho do agente" (Caixa 5): a janela (regra "Janela de contexto") e a Caixa 2, pergunta 3 (a chave `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` em `"env"` do `settings.json`: `50`, `25` ou ausente).
+2. No CLAUDE.md, troque a regra "Agente que edita ou corrige: ..." pela primeira linha do texto da regra da Caixa 5, com os números da tabela. Se houver a regra "(Experimental) ... um agente Opus coordena ...", troque-a pela nova. Se a pessoa mudou o texto antigo por conta própria, mostre as duas versões e pergunte qual fica. Regra recusada (em "Recusadas") não é gravada.
+3. Vigia instalado (Caixa 8) e linha da tabela que não é a de 1 milhão com 50%: ponha `"QUOTA_KEEPER_AGENT_CONTEXT": "<números da tabela>"` em `"env"` do `settings.json`, sem apagar o resto, e confira com `check_settings.py`. Se a pessoa tinha escolhido "Avisar mais cedo" (o `spend_watch.py` copiado tem `AGENT_CALLS = [60, 100]` no topo), use os números de "Avisar mais cedo" da Caixa 8, passo 2.
+4. Caminho manual: copie de novo `scripts/spend_watch.py` e `scripts/agent_limit.py` para `<pasta de configuração>/hooks/` (só os que já estavam lá). Antes, anote o que a pessoa tinha mudado no topo do `spend_watch.py` antigo (`POINT`, `CONTEXT_START`, `CONTEXT_STEP`) e ponha de volta na cópia nova. Plugin: os scripts já vieram com a atualização.
+5. Conferir: `python <pasta>/agent_limit.py --test` e `python <pasta>/spend_watch.py --test` (a pasta `hooks/`, ou a `scripts/` do pacote ou do plugin); a última linha de cada um tem que ser `ALL OK`.
+6. Diga em uma linha o que mudou e quais números ficaram.
+7. No fim, grave a versão aplicada: `python <pasta do pacote>/scripts/update_notice.py --applied` (no plugin, `sh "<pasta do plugin>/scripts/run.sh" update_notice.py --applied`). Sem Python, pule.
 
 ## Por que funciona
 
@@ -111,7 +130,7 @@ A cada passo (cada vez que o Claude usa uma ferramenta e lê a resposta), ele re
 Números do autor (setembro a novembro de 2026, medidos nos registros das sessões; no PC do autor, pode variar no seu uso):
 - Reler a conversa foi 73% do gasto; guardar a conversa para reler depois (o cache) foi 19%; escrever e pensar, 8%.
 - Com as regras de passagem e troca de sessão (Caixa 6), a conversa principal caiu de ~12,7 para ~3,2 pontos da cota por dia de uso (75% a menos; comparação de antes e depois, não um teste controlado).
-- Agentes que passaram de 100 chamadas foram 74% do gasto dos agentes (Caixa 5).
+- Agentes que passaram de 100 chamadas foram 74% do gasto dos agentes; 71% desse gasto veio de passos com a conversa do agente acima de 200 mil tokens, por isso o limite é pelo tamanho da conversa (Caixa 5).
 - Agentes esperando compilação ou teste, com o cache padrão de 5 minutos, regravavam a conversa inteira na volta: ~26% de todo o gasto em 8 dias, até ligar o cache de 1 hora (Caixa 2).
 
 A régua usada para comparar (não é preço oficial):
@@ -285,10 +304,10 @@ Perguntas:
    - **Não, deixar como está** — Nada muda: o cache de 5 minutos serve para tarefas rápidas.
 
 3. **Quando resumir a conversa automaticamente?** — cabeçalho `Compactar` (só na janela de 1 milhão)
-   > **Resumo** — **Ganha:** a conversa é resumida antes de cada passo ficar caro. **Arrisca:** o resumo automático perde detalhe; em 25%, mais. **Se não ligar:** fica o padrão, perto do fim do espaço; passos mais caros, nada quebra. **Desfazer:** apagar `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` em `"env"`.
-   - **Em 50% (Recomendado)** — Resume quando a conversa chega à metade do espaço; perde algum detalhe.
-   - **Em 25%** — Para produção longa numa sessão só. Resume mais vezes e perde mais detalhe.
-   - **Não mexer** — Nada muda: fica no padrão, perto do fim do espaço.
+   > **Resumo** — **Ganha:** a conversa é resumida antes de cada passo ficar caro. **Arrisca:** o resumo automático perde detalhe; em 25%, mais. **Se não ligar:** fica o padrão do Claude Code, que muda com a versão; passos mais caros, nada quebra. **Desfazer:** apagar `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` em `"env"`.
+   - **Em 50% (Recomendado)** — Resume quando a conversa chega à metade do espaço (~500 mil), na conversa principal e nos agentes; perde algum detalhe.
+   - **Em 25%** — Para produção longa numa sessão só. Resume mais vezes (~250 mil) e perde mais detalhe.
+   - **Não mexer** — Nada muda: fica no padrão do Claude Code (em versões recentes, ~370 mil na janela de 1 milhão).
 
 4. **Virar regra: esforço Alto, sem modo de frota de agentes?** — cabeçalho `Esforço`
    > **Resumo** — **Ganha:** o Claude recomenda esforço Alto e evita modos que abrem muitos agentes de uma vez. **Arrisca:** quase nada: é só uma linha de texto; o seletor de esforço continua com você. **Se não ligar:** o Claude pode sugerir esforço ou modos mais caros. **Desfazer:** apagar a linha da regra no `CLAUDE.md`.
@@ -389,18 +408,27 @@ Texto da regra:
 
 ## Caixa 5 — Agentes
 
-**O que isto faz:** limita o tamanho do trabalho de cada agente, escolhe o modelo de cada tipo de trabalho e, com dois scripts opcionais, freia cadeias de agentes e protege uma pasta de duas sessões ao mesmo tempo. No uso do autor, agentes de 100 ou mais chamadas foram 74% do gasto dos agentes (medido no PC do autor, set-nov/2026; pode variar no seu uso).
+**O que isto faz:** limita o tamanho da conversa de cada agente, escolhe o modelo de cada tipo de trabalho e, com dois scripts opcionais, freia cadeias de agentes e protege uma pasta de duas sessões ao mesmo tempo. No uso do autor, agentes de 100 ou mais chamadas foram 74% do gasto dos agentes, e 71% desse gasto veio de passos com a conversa do agente acima de 200 mil tokens; contar chamadas errava, porque a maioria dos agentes que passou de 250 mil tinha menos de 100 chamadas (medido no PC do autor, set-dez/2026; pode variar no seu uso).
+
+**Tamanho do agente.** Os dois avisos ao agente ficam abaixo do ponto em que a conversa dele é compactada (resumida automaticamente), e esse ponto depende da janela e da Caixa 2, pergunta 3. Use a linha da pessoa nos números `<250>` e `<400>` da regra e, se não for a primeira linha, na variável da Caixa 8, passo 2:
+
+| Janela e compactação | Compacta perto de | Avisos (`<250>` / `<400>`) | `QUOTA_KEEPER_AGENT_CONTEXT` |
+|---|---|---|---|
+| 1 milhão, compactar em 50% | ~500 mil | 250 / 400 mil | não precisa (é o padrão do script) |
+| 1 milhão, compactar em 25% | ~250 mil | 120 / 200 mil | `"120000,200000"` |
+| 1 milhão, "Não mexer" | antes do fim (~370 mil em versões recentes) | 180 / 290 mil | `"180000,290000"` |
+| 200 mil (ou sem saber) | perto do fim | 120 / 170 mil | `"120000,170000"` |
 
 Perguntas (são 5; a caixa de perguntas aceita 4 por chamada: faça em 2 chamadas, 1 a 3 e depois 4 e 5):
 
-1. **Agente curto: parar em ~100 chamadas e passar o bastão?** — cabeçalho `Agente curto`
-   > **Resumo** — **Ganha:** agentes não ficam caros por reler a própria conversa. **Arrisca:** tarefa dividida em mais agentes. **Se não ligar:** agentes sem limite de tamanho; a espera máxima de ~50 min e o "Opus coordena" perdem a base. **Desfazer:** apague a linha do CLAUDE.md.
-   - **Sim, em ~100 (Recomendado)** — O agente fecha o item, grava onde parou num arquivo e devolve o resumo; se sobrou trabalho, a conversa principal abre outro a partir do arquivo.
+1. **Agente curto: devolver quando a conversa dele ficar grande?** — cabeçalho `Agente curto`
+   > **Resumo** — **Ganha:** agentes não ficam caros por reler a própria conversa. **Arrisca:** tarefa dividida em mais agentes; sem o vigia (Caixa 8), o agente não sabe o próprio tamanho e a regra funciona mal. **Se não ligar:** agentes sem limite de tamanho; a espera máxima de ~50 min e o "Opus coordena" perdem a base. **Desfazer:** apague a linha do CLAUDE.md.
+   - **Sim, pelo tamanho (Recomendado)** — Com a conversa do agente em ~250 mil tokens (ou o número da tabela), ele termina o item em que está, grava onde parou num arquivo e devolve; em ~400 mil, grava e devolve já. Quem o abriu continua a partir do arquivo. Quem avisa o agente é o vigia (Caixa 8).
    - **Não** — Nada muda; agentes sem limite de tamanho.
 2. **Qual modelo para cada tipo de trabalho?** — cabeçalho `Modelos`
    > **Resumo** — **Ganha:** o trabalho mecânico sai num modelo mais barato. **Arrisca:** o modelo barato erra mais; "Opus coordena" é teste, sem economia comprovada. **Se não ligar:** você escolhe o modelo de cada agente na mão. **Desfazer:** apague a linha do CLAUDE.md.
    - **Por papel (Recomendado)** — Sonnet por padrão; Haiku para o mecânico; Opus só para código delicado (segurança, contas, dinheiro, criptografia).
-   - **Experimental: Opus coordena** — Um agente Opus divide o trabalho e revisa; agentes Sonnet, um por vez, executam. Em teste, sem economia comprovada.
+   - **Experimental: Opus coordena** — Um agente Opus divide o trabalho e revisa; agentes Sonnet executam, até 3 ao mesmo tempo quando os pedaços mexem em arquivos diferentes; compilação pesada só pelo Opus. Em teste, sem economia comprovada.
    - **Não mudar** — Nada muda; você escolhe o modelo de cada agente na mão.
 3. **Agentes em lote e com resposta curta?** — cabeçalho `Lote`
    > **Resumo** — **Ganha:** menos agentes e respostas curtas que a conversa principal relê menos. **Arrisca:** o detalhe fica num arquivo, não na resposta. **Se não ligar:** agentes devolvem respostas longas. **Desfazer:** apague a linha do CLAUDE.md.
@@ -408,15 +436,17 @@ Perguntas (são 5; a caixa de perguntas aceita 4 por chamada: faça em 2 chamada
    - **Não** — Nada muda; respostas longas, relidas a cada passo.
 4. **Instalar o freio de agentes?** — cabeçalho `Freio` (só com Python)
    > **Resumo** — **Ganha:** impede cadeia sem fim de agentes abrindo agentes. **Arrisca:** pode negar um agente que você queria (a mensagem diz o motivo); só NEGA, nunca aprova. **Se não ligar:** cadeias sem limite continuam possíveis; o "Opus coordena" fica só com a regra de texto. **Desfazer:** apague a entrada de `agent_limit.py` em `"PreToolUse"` do `settings.json`.
-   - **Sim (Recomendado)** — Um agente aberto por outro agente não abre mais agentes, e cada agente tem no máximo 6 filhos.
+   - **Sim (Recomendado)** — Um agente aberto por outro agente não abre mais agentes, e cada agente tem no máximo 10 filhos.
    - **Não** — Nada muda; cadeias sem limite continuam possíveis.
 5. **Instalar a trava de cópia?** — cabeçalho `Trava` (só com Python)
    > **Resumo** — **Ganha:** duas sessões não escrevem na mesma pasta ao mesmo tempo. **Arrisca:** uma trava presa bloqueia a outra sessão (some em 2 h, ou com `release`); só NEGA, nunca aprova. **Se não ligar:** duas sessões podem se atrapalhar; a troca com agente rodando (Caixa 7) passa a depender de conferência manual. **Desfazer:** apague as entradas de `copy_lock.py` em `"PreToolUse"` e `"SubagentStop"`.
    - **Sim (Recomendado)** — Quando um agente escreve numa cópia de trabalho (pasta com `.git`, `.p4config` ou `.uproject`), outra sessão não escreve ali nem lança agente nela até esses agentes terminarem. Ler e editar notas `.md` e `.txt` sempre passam.
    - **Não** — Nada muda; duas sessões podem mexer na mesma pasta ao mesmo tempo.
 
+Na pergunta 1, ponha "(Recomendado)" em **Sim** só se há Python: o vigia da Caixa 8 é quem avisa o agente do tamanho; sem ele, diga em uma linha que a regra fica só no texto.
+
 Passos:
-1. Perguntas 1 a 3: grave as regras aceitas. Na pergunta 2, grave a regra "Por papel" ou a "Experimental" (não as duas). A linha "[Só com cache de 1 hora]" entra só se a Caixa 2, pergunta 2, foi "Sim, cache de 1 hora".
+1. Perguntas 1 a 3: grave as regras aceitas. Na regra da pergunta 1, troque `<250>` e `<400>` pelos números da linha da pessoa na tabela "Tamanho do agente". Na pergunta 2, grave a regra "Por papel" ou a "Experimental" (não as duas). A linha "[Só com cache de 1 hora]" entra só se a Caixa 2, pergunta 2, foi "Sim, cache de 1 hora".
 2. "Experimental": crie `~/Documents/piloto_opus_sonnet.md` (não na pasta de configuração, que é protegida) com uma tabela (data, tarefa, passou de primeira?, o que o Opus teve que refazer). Funciona melhor com o freio (pergunta 4).
 3. Pergunta 4 "Sim":
    1. Copie `scripts/agent_limit.py` para `<pasta de configuração>/hooks/agent_limit.py`.
@@ -434,7 +464,7 @@ Passos:
       ```
 
       (O `matcher` tem os dois nomes porque versões antigas do Claude Code chamavam a ferramenta de `Task`.)
-   3. Conferir. Algumas versões só leem os hooks ao abrir a sessão: tente nesta sessão; se o bloqueio não vier, peça à pessoa para abrir uma sessão nova na mesma pasta (no terminal, sair e rodar `claude` de novo) e colar o pedido abaixo nela, ou deixe o teste para a Caixa final. Três agentes: a conversa abre o A; o A abre o B; o B tenta abrir o C e deve ser bloqueado. Faça o pedido: *"Teste do freio. Abra um agente Haiku, o A, e peça a ele: 'abra um agente B e peça a B: abra um agente C que responda oi; se B for bloqueado, devolva a mensagem do bloqueio. Depois me devolva a mensagem que B recebeu.' Devolva o que A respondeu."* O esperado é a mensagem "Agent limit: ...". Se o agente A ou o B disser que não tem a ferramenta de abrir agente, o freio não faz falta nessa versão: avise e siga.
+   3. Conferir. Algumas versões só leem os hooks ao abrir a sessão: tente nesta sessão; se o bloqueio não vier, peça à pessoa para abrir uma sessão nova na mesma pasta (no terminal, sair e rodar `claude` de novo) e colar o pedido abaixo nela, ou deixe o teste para a Caixa final. Três agentes: a conversa abre o A; o A abre o B; o B tenta abrir o C e deve ser bloqueado. Faça o pedido: *"Teste do freio. Abra um agente Haiku, o A, e peça a ele: 'abra um agente B e peça a B: abra um agente C que responda oi; se B for bloqueado, devolva a mensagem do bloqueio. Depois me devolva a mensagem que B recebeu.' Devolva o que A respondeu."* O esperado é a mensagem "Agent limit: ...". Se o agente A ou o B disser que não tem a ferramenta de abrir agente, o freio não faz falta nessa versão: avise e siga. Para conferir o limite de filhos sem abrir agentes: `python <pasta de configuração>/hooks/agent_limit.py --test` (casos simulados); a última linha tem que ser `ALL OK`.
 4. Pergunta 5 "Sim":
    1. Copie `scripts/copy_lock.py` para `<pasta de configuração>/hooks/copy_lock.py`.
    2. No `settings.json`, dentro de `"hooks"`, acrescente em `"PreToolUse"` e em `"SubagentStop"` (crie as listas que não existirem; não apague o que já houver, como a entrada do freio):
@@ -461,10 +491,10 @@ Passos:
    4. Conferir: `python <pasta de configuração>/hooks/copy_lock.py test` (17 casos simulados, sem mexer nas travas reais); a última linha tem que ser `ALL OK`. Depois confira o `settings.json` com `check_settings.py`.
 
 Texto da regra:
-> - Agente que edita ou corrige: o pedido dele diz "ao chegar a ~100 chamadas, feche o item, grave o ponto de retomada em <arquivo> e devolva o resumo". Se sobrou trabalho, a conversa principal abre outro agente a partir desse arquivo. Tarefa grande já nasce dividida em agentes de ~100 chamadas.
+> - Agente se mede pelo tamanho da conversa, não por chamadas. Agente que edita ou corrige: o pedido dele diz "com a sua conversa em ~<250> mil tokens (o vigia avisa), termine o item em que está, sem parar no meio, grave o ponto de retomada em <arquivo> e devolva o resumo; em ~<400> mil, grave o ponto de retomada dizendo onde parou e devolva já". Se sobrou trabalho, quem o abriu continua a partir desse arquivo. Tarefa grande já nasce dividida em pedaços de um item testável cada.
 > - **[Só com cache de 1 hora]** Agente não fica mais de ~50 minutos numa espera só; espera maior = gravar o ponto de retomada e devolver.
 > - Modelos por papel: Sonnet por padrão; Haiku para o mecânico (achar arquivo, filtrar log, contar); Opus só para agente que edita código delicado (segurança, contas, dinheiro, criptografia).
-> - (Experimental) Código novo ou correção fora de segurança, contas e criptografia: um agente Opus coordena. Ele escreve o pedido de cada pedaço, abre agentes Sonnet um de cada vez (~80 chamadas cada; o Sonnet não abre agentes), roda os testes por script, revisa só o que mudou, conserta o que estiver ruim e devolve poucas linhas. Pedaço que falhar duas vezes, o Opus faz. Anotar cada caso em `~/Documents/piloto_opus_sonnet.md`; depois de ~6 casos, perguntar à pessoa se vira padrão.
+> - (Experimental) Código novo ou correção fora de segurança, contas e criptografia: um agente Opus coordena. Ele grava num arquivo (ex. `<projeto>/_coord/`) o pacote de cada pedaço (arquivos e linhas, comandos de compilar e testar, armadilhas), que o Sonnet lê primeiro. Pedaços sem arquivo em comum vão a agentes Sonnet em paralelo, até 3, na mesma mensagem, cada um dono só da sua lista de arquivos; pedaço que depende de outro vai em fila. Com mais de um Sonnet rodando, compilação ou execução pesada só pelo coordenador, que revisa o que mudou, compila tudo de uma vez e devolve cada erro ao dono; teste rápido cada Sonnet roda o seu. Pedaço pequeno que o coordenador já entende, ele mesmo faz. O Sonnet não abre agentes; um coordenador por cópia de trabalho; pedaço que falhar duas vezes, o Opus faz. Anotar cada caso em `~/Documents/piloto_opus_sonnet.md`; depois de ~6 casos, perguntar à pessoa se vira padrão.
 > - Agentes: um por tarefa, não um por pedacinho; vários ao mesmo tempo saem na MESMA mensagem; cada um grava o detalhe num arquivo e devolve 5 a 10 linhas.
 
 ---
@@ -653,9 +683,9 @@ Plano (Caixa 1): com "Chave de API", não faça as perguntas 2 e 3 (não há % s
 Perguntas (são 6; a caixa de perguntas aceita 4 por chamada: faça em 2 chamadas, as perguntas 1 a 4 e depois a 5 e a 6; pule as que não se aplicam):
 
 1. **Instalar o vigia de gasto?** — cabeçalho `Vigia` (só com Python)
-   > **Resumo** — **Ganha:** aviso antes de a conversa ou um agente ficar caro demais. **Arrisca:** lê os registros locais só para contar; não bloqueia nem aprova nada; se falhar, fica mudo. **Se não ligar:** sem aviso de conversa grande; a troca de sessão (Caixa 6) depende de o Claude notar sozinho. **Desfazer:** apague `hooks/spend_watch.py` e as duas linhas dele em `"UserPromptSubmit"` e `"PostToolUse"`.
-   - **Sim, limites do autor (Recomendado)** — Avisa com a conversa em 200 mil tokens (e a cada 100 mil a mais), aos 40, 80 e 150 prompts, e quando um agente chega a 100 e a 150 chamadas.
-   - **Sim, avisar mais cedo** — Conversa em 150 mil; agente em 60 e 100 chamadas. Mais avisos, em troca de trocar de sessão antes.
+   > **Resumo** — **Ganha:** aviso antes de a conversa ou um agente ficar caro demais. **Arrisca:** lê os registros locais só para contar; não bloqueia nem aprova nada; se falhar, fica mudo. **Se não ligar:** sem aviso de conversa grande; a troca de sessão (Caixa 6) depende de o Claude notar sozinho, e o `Agente curto` (Caixa 5) fica só no texto. **Desfazer:** apague `hooks/spend_watch.py` e as duas linhas dele em `"UserPromptSubmit"` e `"PostToolUse"`.
+   - **Sim, limites do autor (Recomendado)** — Avisa com a conversa em 200 mil tokens (e a cada 100 mil a mais), aos 40, 80 e 150 prompts, e quando a conversa de um agente chega a 250 e a 400 mil (ou os números da tabela "Tamanho do agente", Caixa 5); em 250 chamadas de um agente, só um lembrete contra laço.
+   - **Sim, avisar mais cedo** — Conversa em 150 mil; agente em 150 e 250 mil. Mais avisos, em troca de trocar de sessão antes.
    - **Não** — Nada é instalado; sem aviso de conversa grande.
 2. **Conferir o uso antes e depois de tarefa grande?** — cabeçalho `Antes/depois` (fora de "Chave de API")
    > **Resumo** — **Ganha:** você vê quanto da cota uma tarefa grande custou. **Arrisca:** uma regra de texto e uma linha a mais na mensagem final. **Se não ligar:** você confere o uso na tela quando quiser. **Desfazer:** apague a linha do CLAUDE.md.
@@ -684,7 +714,7 @@ Na pergunta 5, ponha "(Recomendado)" em **Sim** só se `Token` foi "Sim, me guie
 Passos:
 1. Pergunta 1 "Sim":
    1. Copie `scripts/spend_watch.py` para `<pasta de configuração>/hooks/spend_watch.py`.
-   2. "Avisar mais cedo": no topo do script, troque para `CONTEXT_START = 150_000` e `AGENT_CALLS = [60, 100]`. Se a janela da pessoa for de 200 mil tokens (regra "Janela de contexto", no começo do guia; sem saber, vale 200 mil), use `CONTEXT_START = 100_000` e `CONTEXT_STEP = 50_000` em qualquer das duas opções.
+   2. Tamanho do agente: se a linha da pessoa na tabela "Tamanho do agente" (Caixa 5) não é a de 1 milhão com 50%, ponha no `settings.json`, em `"env"`, `"QUOTA_KEEPER_AGENT_CONTEXT": "<números da tabela>"` (vale também no plugin, onde o script não deve ser editado, porque a atualização o sobrescreve). "Avisar mais cedo": no topo do script, troque para `CONTEXT_START = 150_000`; na linha de 1 milhão com 50%, ponha `"QUOTA_KEEPER_AGENT_CONTEXT": "150000,250000"` (nas outras linhas, os números da tabela já são mais baixos). Se a janela da pessoa for de 200 mil tokens (regra "Janela de contexto", no começo do guia; sem saber, vale 200 mil), use `CONTEXT_START = 100_000` e `CONTEXT_STEP = 50_000` em qualquer das duas opções.
    3. No `settings.json`, dentro de `"hooks"`, acrescente o mesmo comando em dois eventos (sem apagar o que já houver neles):
 
       ```json
@@ -696,7 +726,7 @@ Passos:
       ]
       ```
    4. Grave a regra.
-   5. Conferir: abra um agente Haiku com o pedido *"SPEND-WATCH-TEST. Liste 6 arquivos desta pasta, um por chamada de ferramenta, e devolva qualquer aviso 'SPEND WATCH' que aparecer."* (essa marca faz o vigia usar limites de teste: 3 e 5 chamadas). Se o aviso não vier, a pessoa abre uma sessão nova na mesma pasta (no terminal, sair e rodar `claude` de novo) e você repete o pedido nela, ou deixe o teste para a Caixa final.
+   5. Conferir: abra um agente Haiku com o pedido *"SPEND-WATCH-TEST. Liste 6 arquivos desta pasta, um por chamada de ferramenta, e devolva qualquer aviso 'SPEND WATCH' que aparecer."* (essa marca faz o vigia usar limites de teste: o primeiro aviso na 3ª chamada, o lembrete de laço na 4ª e o segundo aviso na 5ª). Sem abrir agente, `python <pasta de configuração>/hooks/spend_watch.py --test` simula os avisos; a última linha tem que ser `ALL OK`. Se o aviso não vier, a pessoa abre uma sessão nova na mesma pasta (no terminal, sair e rodar `claude` de novo) e você repete o pedido nela, ou deixe o teste para a Caixa final.
 2. Pergunta 2 "Sim": grave a regra. Para ler o % de uso: no app, a ferramenta `get_usage` (procure com ToolSearch); sem ela, peça o número à pessoa (tela de uso do app ou de claude.ai, ou `/usage` no terminal).
 3. Pergunta 3 "Sim":
    1. Copie `scripts/measure_point.py` para `<pasta de configuração>/tools/measure_point.py`.
