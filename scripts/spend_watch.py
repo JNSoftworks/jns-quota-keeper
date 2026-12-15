@@ -7,12 +7,22 @@ Install it on UserPromptSubmit and PostToolUse. It reads the session transcript 
 sub-agents' transcripts), keeps a small state file per session next to this script, and
 injects a one-line warning into Claude's context the first time each limit is crossed.
 
+Main conversation: at CONTEXT_HANDOFF tokens Claude is told to save the handoff file (again in every cycle
+between automatic summaries); after each automatic summary, to re-read the handoff file; at CONTEXT_CEILING with
+no summary, and at the SWITCH_AFTER_SUMMARIES-th summary, to switch sessions when the current part is done.
+Automatic summaries are read from the transcript's JSON (type "system", subtype "compact_boundary"), never from
+the bare word, which a message can quote.
+
 Agents are measured by the size of their own conversation, not by their number of calls. At the first
 AGENT_CONTEXT size the agent is told to finish the item in progress, save its resume point and return; at the
 second, to save and return now. At AGENT_LOOP_CALLS calls it only gets a reminder to check it is not looping.
 
+Sentinel: if an agent is summarized automatically, or the main conversation is summarized automatically below
+CONTEXT_HANDOFF, the compaction point has moved (usually a new Claude Code version) and the numbers need a look.
+
 Env QUOTA_KEEPER_POINT overrides POINT (weighted tokens per 1%).
 Env QUOTA_KEEPER_AGENT_CONTEXT overrides AGENT_CONTEXT: two numbers, e.g. "120000,170000" for a 200k window.
+Env QUOTA_KEEPER_MAIN_CONTEXT overrides CONTEXT_HANDOFF and CONTEXT_CEILING: two numbers, e.g. "70000,100000".
 
 The transcript format is internal to Claude Code and may change; on any error it stays silent.
 
@@ -29,10 +39,12 @@ import sys
 import tempfile
 
 PROMPTS = [40, 80, 150]
-CONTEXT_START = 200_000
-CONTEXT_STEP = 100_000
-# Sized for the 1-million window compacting at 50% (~500k). Other windows: see the guide, Box 5.
-AGENT_CONTEXT = [250_000, 400_000]
+# Main conversation at 50% is summarized at ~200k (Claude Code 2.1.308+); agents not before ~370k.
+# Other windows: see the guide, Box 5 and Box 8.
+CONTEXT_HANDOFF = 170_000
+CONTEXT_CEILING = 400_000
+SWITCH_AFTER_SUMMARIES = 3
+AGENT_CONTEXT = [250_000, 350_000]
 AGENT_LOOP_CALLS = 250
 
 # Weighted tokens that make up 1% of the weekly limit on your plan (measure it with
@@ -51,15 +63,23 @@ REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.S)
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
 
 
-def agent_context():
-    # QUOTA_KEEPER_AGENT_CONTEXT = "first,second" (tokens); anything else keeps AGENT_CONTEXT.
+def two_numbers(name, default):
+    # <name> = "first,second" (tokens); anything else keeps the default.
     try:
-        nums = sorted(int(float(x)) for x in (os.environ.get("QUOTA_KEEPER_AGENT_CONTEXT") or "").split(",") if x.strip())
+        nums = sorted(int(float(x)) for x in (os.environ.get(name) or "").split(",") if x.strip())
         if len(nums) == 2 and nums[0] > 0:
             return nums
     except ValueError:
         pass
-    return AGENT_CONTEXT
+    return list(default)
+
+
+def agent_context():
+    return two_numbers("QUOTA_KEEPER_AGENT_CONTEXT", AGENT_CONTEXT)
+
+
+def main_context():
+    return two_numbers("QUOTA_KEEPER_MAIN_CONTEXT", [CONTEXT_HANDOFF, CONTEXT_CEILING])
 
 
 def plugin_mode():
@@ -104,6 +124,19 @@ def context_size(u):
     return (u.get("input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
 
 
+def summarized(e, info, main):
+    # An automatic summary (compaction) line: counted from its JSON fields, not from the bare word.
+    meta = e.get("compactMetadata") or {}
+    pre = meta.get("preTokens") or 0
+    auto = meta.get("trigger") != "manual"
+    if main and not e.get("isSidechain"):
+        info["summaries"] = info.get("summaries", 0) + 1
+        info["last_summary"] = pre if auto else 0
+        info["context"] = 0
+    elif not main and auto:
+        info["summarized_at"] = pre or 1
+
+
 def read_new(path, info, main):
     # Reads only the bytes added since the last run; a message is counted once per message id.
     offset = info.get("offset", 0)
@@ -116,6 +149,14 @@ def read_new(path, info, main):
             if not raw.endswith(b"\n"):
                 break
             offset += len(raw)
+            if b'"compact_boundary"' in raw:
+                try:
+                    e = json.loads(raw)
+                except ValueError:
+                    e = {}
+                if e.get("type") == "system" and e.get("subtype") == "compact_boundary":
+                    summarized(e, info, main)
+                    continue
             if b'"type":"assistant"' in raw:
                 try:
                     e = json.loads(raw)
@@ -165,13 +206,39 @@ def main_warnings(state):
         done.extend(f"p{lim}" for lim in new)
         out.append(f"the user has sent {n} messages in this session; time to update the handoff file and move to a new session")
 
+    handoff, ceiling = main_context()
     ctx = m.get("context", 0)
-    if ctx >= CONTEXT_START:
-        level = CONTEXT_START + (ctx - CONTEXT_START) // CONTEXT_STEP * CONTEXT_STEP
-        if f"c{level}" not in done:
-            done.append(f"c{level}")
-            out.append(f"every step of this conversation re-reads ~{ctx // 1000}k tokens; when the current part is done, "
-                       "update the handoff file and open the successor session; heavy work goes to agents or scripts")
+    r = m.get("summaries", 0)
+    if r and f"reread{r}" not in done:
+        done.append(f"reread{r}")
+        out.append(f"this conversation was just summarized automatically (summary {r}); re-read the handoff file "
+                   "before going on, because the summary may have dropped details")
+    if ctx >= handoff and f"handoff{r}" not in done:
+        done.append(f"handoff{r}")
+        out.append(f"the conversation is at ~{ctx // 1000}k tokens and may soon be summarized automatically: if anything "
+                   "changed since the last save, save it to the handoff file NOW (the user's requests and decisions, where "
+                   "you stopped, agents running, next steps) and keep working")
+    if ctx >= ceiling and f"ceiling{r}" not in done:
+        done.append(f"ceiling{r}")
+        out.append(f"the conversation is at ~{ctx // 1000}k tokens with no automatic summary; when the current part is "
+                   "done, update the handoff file and switch to a successor session")
+    if r >= SWITCH_AFTER_SUMMARIES and "switch" not in done:
+        done.append("switch")
+        out.append(f"this conversation has been summarized {r} times (a summary of a summary loses the thread); when the "
+                   "current part is done, update the handoff file and switch to a successor session")
+    low = m.get("last_summary", 0)
+    if r and 0 < low < handoff and f"low{r}" not in done:
+        done.append(f"low{r}")
+        out.append(f"the conversation was summarized automatically at ~{low // 1000}k, before the handoff warning "
+                   f"({handoff // 1000}k): the compaction point has moved (probably a new Claude Code version); "
+                   "lower QUOTA_KEEPER_MAIN_CONTEXT and tell the user")
+    for name, info in agents.items():
+        if info.get("summarized_at") and f"sent:{name}" not in done:
+            done.append(f"sent:{name}")
+            first, second = agent_context()
+            out.append(f"the agent {os.path.basename(name)[:-6]} was summarized automatically at "
+                       f"~{info['summarized_at'] // 1000}k tokens; the agent warnings ({first // 1000}k/{second // 1000}k) "
+                       "sit above the real compaction point: lower QUOTA_KEEPER_AGENT_CONTEXT and tell the user")
 
     if POINT:
         total = (m.get("weight", 0) + a_weight) / POINT
@@ -308,11 +375,28 @@ def selftest():
                     fh.write(json.dumps({"type": "assistant", "message": {"id": f"m{count[0]}", "model": "test-model",
                                          "usage": {"input_tokens": size, "output_tokens": 1}}}, separators=(",", ":")) + "\n")
 
+        def line(fh, entry):
+            fh.write(json.dumps(entry, separators=(",", ":")) + "\n")
+
+        def boundary(pre, sidechain=False, trigger="auto"):
+            return {"type": "system", "subtype": "compact_boundary", "isSidechain": sidechain,
+                    "compactMetadata": {"trigger": trigger, "preTokens": pre}}
+
+        def main_add(*entries):
+            with open(transcript, "a", encoding="utf-8") as fh:
+                for entry in entries:
+                    if isinstance(entry, int):
+                        count[0] += 1
+                        entry = {"type": "assistant", "message": {"id": f"m{count[0]}", "model": "test-model",
+                                                                  "usage": {"input_tokens": entry, "output_tokens": 1}}}
+                    line(fh, entry)
+
         def run(agent, sizes, env_value=None, first="", event="PostToolUse"):
             if agent:
                 add(agent, sizes, first)
             env = {k: v for k, v in os.environ.items()
-                   if k not in ("CLAUDE_PLUGIN_ROOT", "QUOTA_KEEPER_AGENT_CONTEXT", "QUOTA_KEEPER_POINT")}
+                   if k not in ("CLAUDE_PLUGIN_ROOT", "QUOTA_KEEPER_AGENT_CONTEXT", "QUOTA_KEEPER_MAIN_CONTEXT",
+                                "QUOTA_KEEPER_POINT")}
             env["CLAUDE_CONFIG_DIR"] = os.path.join(root, "config")
             if env_value is not None:
                 env["QUOTA_KEEPER_AGENT_CONTEXT"] = env_value
@@ -329,7 +413,7 @@ def selftest():
         said = run("a1", [260_000])
         check("agent at 260k: finish the item and return", "Finish the item" in said and "summary now" not in said)
         check("same level again: no repeat", run("a1", [270_000]) == "")
-        check("agent at 410k: return now", "summary now" in run("a1", [410_000]))
+        check("agent at 360k: return now", "summary now" in run("a1", [360_000]))
         check("variable 120000,170000: warns at 130k", "Finish the item" in run("b1", [130_000], "120000,170000"))
         check("variable 120000,170000: return now at 180k", "summary now" in run("b1", [180_000], "120000,170000"))
         check("bad variable keeps the default (no warning at 130k)", run("c1", [130_000], "abc") == "")
@@ -341,6 +425,37 @@ def selftest():
         check("test mark, 4 calls: loop reminder", "not an order to stop" in run("t1", [1_000]))
         check("test mark, 5 calls: return now", "summary now" in run("t1", [1_000]))
         check("main conversation, small: silent", run("", [], event="UserPromptSubmit") == "")
+
+        def main_run(*entries):
+            main_add(*entries)
+            return run("", [], event="UserPromptSubmit")
+
+        main_add(100_000)
+        check("main at 160k: silent", main_run(160_000) == "")
+        said = main_run(175_000)
+        check("main at 175k: save the handoff", "handoff file NOW" in said and "re-read" not in said)
+        check("main at 190k: no repeat", main_run(190_000) == "")
+        quote = {"type": "user", "message": {"content": 'a message that quotes "compact_boundary" and "system"'}}
+        check("a message quoting compact_boundary is not a summary", "summarized" not in main_run(quote, 195_000))
+        said = main_run(boundary(205_000), 110_000)
+        check("true compact_boundary: re-read the handoff", "summary 1" in said and "re-read the handoff" in said)
+        check("after the summary, at 110k: no handoff warning yet", "handoff file NOW" not in said)
+        check("handoff warning rearms after the summary", "handoff file NOW" in main_run(172_000))
+        check("summary at 205k: no sentinel", "compaction point has moved" not in said)
+        said = main_run(boundary(150_000), 105_000)
+        check("summary below 170k: sentinel", "compaction point has moved" in said and "summary 2" in said)
+        said = main_run(boundary(90_000, trigger="manual"), 100_000)
+        check("manual /compact below 170k: no sentinel", "compaction point has moved" not in said)
+        check("3rd summary: switch sessions", "summarized 3 times" in said)
+        said = main_run(410_000)
+        check("410k with no summary: ceiling", "with no automatic summary" in said and "summarized 3 times" not in said)
+        check("sidechain compact_boundary in the main file: not counted", "summary 4" not in
+              main_run(boundary(500_000, sidechain=True), 120_000))
+        with open(os.path.join(subagents, "agent-s1.jsonl"), "a", encoding="utf-8") as fh:
+            line(fh, boundary(380_000, sidechain=True))
+        said = main_run(121_000)
+        check("agent summarized: sentinel", "agent agent-s1 was summarized" in said and "~380k" in said)
+        check("agent sentinel: no repeat", "agent-s1" not in main_run(122_000))
     finally:
         shutil.rmtree(root, ignore_errors=True)
     print("ALL OK" if ok else "FAILED")
